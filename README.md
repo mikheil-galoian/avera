@@ -152,6 +152,18 @@ Or try the **hosted demo preview** — no install:
 
 ---
 
+## Local review screen
+
+```bash
+avera ui --projects fixtures         # → http://127.0.0.1:8765
+```
+
+Browse evidence packs, or choose **Check your files** to compare two JUnit reports.
+It uses the same engine and gate as the CLI, adds no dependencies, and listens only on
+your own computer. For a shared server use the REST API below.
+
+---
+
 ## GitHub Action
 
 AVERA ships as a reusable GitHub Action, in two modes.

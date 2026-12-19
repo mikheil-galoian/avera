@@ -65,6 +65,7 @@ where = ["src"]
 # Ship the built-in gate policies inside the wheel. Without this, `avera check`
 # raises PolicyError on any machine that does not have a source checkout.
 "avera.gates" = ["policies/*.json"]
+"avera.web" = ["static/*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

@@ -627,6 +627,25 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to write key=value CI outputs. Defaults to $GITHUB_OUTPUT when set.",
     )
 
+    ui = subparsers.add_parser(
+        "ui",
+        help="Open the local change-review screen in a browser.",
+    )
+    ui.add_argument(
+        "--projects",
+        type=Path,
+        default=Path("."),
+        help="Evidence pack, or a folder of evidence packs. Default: current folder.",
+    )
+    ui.add_argument("--port", type=int, default=8765, help="Local port. Default: 8765.")
+    ui.add_argument(
+        "--policy",
+        default="general",
+        choices=tuple(list_builtin_policies()),
+        help="Built-in gate policy. Default: general.",
+    )
+    ui.add_argument("--no-browser", action="store_true", help="Do not open a browser.")
+
     return parser
 
 
@@ -1471,5 +1490,10 @@ def main() -> None:
                 github_output=args.github_output,
             )
         )
+
+    if args.command == "ui":
+        from avera.web import run_ui
+
+        raise SystemExit(run_ui(args.projects, args.port, args.policy, not args.no_browser))
 
     parser.error(f"Unknown command: {args.command}")
