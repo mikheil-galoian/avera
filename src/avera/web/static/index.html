@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVERA change review</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="top"><strong>AVERA</strong><span>Change review</span><code id="policy"></code></header>
+<div class="layout">
+<nav aria-label="Checks">
+<button type="button" class="primary" id="open-upload">Check your files</button>
+<h2 id="checks-title">Checks</h2>
+<div id="checks" aria-labelledby="checks-title"></div>
+</nav>
+<main id="main" tabindex="-1" aria-live="polite"><p class="muted">Loading checks…</p></main>
+<aside id="side"></aside>
+</div>
+<dialog id="upload" aria-labelledby="upload-title">
+<form id="upload-form">
+<h2 id="upload-title">Check your files</h2>
+<p class="muted">Choose two JUnit XML reports from the same tests. They are read on this computer and not stored.</p>
+<label>Before the change<input type="file" name="baseline" accept=".xml" required></label>
+<label>After the change<input type="file" name="current" accept=".xml" required></label>
+<p id="upload-error" class="error" role="alert"></p>
+<div class="row"><button type="button" id="close-upload">Cancel</button><button type="submit" class="primary">Compare</button></div>
+</form>
+</dialog>
+</body>
+</html>

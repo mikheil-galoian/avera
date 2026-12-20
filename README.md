@@ -146,9 +146,28 @@ pip install -e ".[demo]"
 avera analyze --project fixtures/bms-fast-charge --out reports
 ```
 
-Or try the **hosted demo preview** — no install:
-👉 [https://avera-production.up.railway.app](https://avera-production.up.railway.app)
-(Read-only preview of the Streamlit shell — not full self-service.)
+[Open the read-only change review demo](https://mikheil-galoian.github.io/avera/).
+Compare three synthetic battery checks and export their evidence. The AI summaries
+are recorded examples. No uploads or live inference are available in this preview.
+
+---
+
+## Local review screen
+
+```bash
+avera ui --projects fixtures         # → http://127.0.0.1:8765
+```
+
+Browse evidence packs, or choose **Check your files** to compare two JUnit reports.
+It uses the same engine and gate as the CLI, adds no dependencies, and listens only on
+your own computer. For a shared server use the REST API below.
+
+**Explain** optionally sends short, report-derived sentence options (including test IDs
+and measurements) to a trusted local Bonsai llama-server at `127.0.0.1:8090`.
+The model selects phrasing, evidence and a next check by index. Only validated
+selections appear. No generated prose enters the verdict or evidence export.
+The server retains options for the last 32 opened reports in memory.
+Checks work offline even when the model is unavailable.
 
 ---
 
@@ -232,7 +251,7 @@ Looking for engineering teams — running ordinary CI, or in automotive, aviatio
 
 **The pilot is simple:** one software change · one artifact family you already export · one 2-week review session. No infrastructure changes, no process disruption.
 
-📩 Contact: [mgaloyan79@gmail.com](mailto:mgaloyan79@gmail.com) · 🔗 Demo: [avera-production.up.railway.app](https://avera-production.up.railway.app)
+📩 Contact: [mgaloyan79@gmail.com](mailto:mgaloyan79@gmail.com) · 🔗 [Demo](https://mikheil-galoian.github.io/avera/)
 
 ---
 

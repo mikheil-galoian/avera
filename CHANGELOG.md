@@ -7,6 +7,16 @@ Schema-breaking changes require a new `schema_version` string and a 90-day depre
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **Local review screen**: `avera ui` opens a browser page on `127.0.0.1` that
+  shows evidence packs and compares two uploaded JUnit reports. Standard library
+  only; verdicts and gates come from the existing engine.
+
+---
+
 ## [0.2.0] — 2026-10-07
 
 ### Added
