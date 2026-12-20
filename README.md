@@ -162,6 +162,13 @@ Browse evidence packs, or choose **Check your files** to compare two JUnit repor
 It uses the same engine and gate as the CLI, adds no dependencies, and listens only on
 your own computer. For a shared server use the REST API below.
 
+**Explain** optionally sends short, report-derived sentence options (including test IDs
+and measurements) to a trusted local Bonsai llama-server at `127.0.0.1:8090`.
+The model selects phrasing, evidence and a next check by index. Only validated
+selections appear. No generated prose enters the verdict or evidence export.
+The server retains options for the last 32 opened reports in memory.
+Checks work offline even when the model is unavailable.
+
 ---
 
 ## GitHub Action

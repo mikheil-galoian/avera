@@ -183,10 +183,33 @@ function exportReview() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function show(review) {
+function explanationPanel(id) {
+  const result = el("p", { role: "status" });
+  const button = el("button", { type: "button", onclick: async () => {
+    button.disabled = true;
+    result.textContent = "Bonsai is reviewing the evidence locally…";
+    try {
+      const data = await getJson("/api/explain", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      result.textContent = data.text;
+      button.remove();
+    } catch (error) {
+      result.textContent = error.message;
+      button.disabled = false;
+      button.textContent = "Try again";
+    }
+  } }, "Explain");
+  return panel("Local AI summary", button, result,
+    el("small", {}, "Bonsai selects report facts. This summary does not affect the decision."));
+}
+
+function show({ explanation_id, ...review }) {
   shown = review;
   $("policy").textContent = `Policy ${review.policy}`;
-  $("main").replaceChildren(...[verdict(review), signals(review), ...tests(review.report), requirements(review.report)].filter(Boolean));
+  $("main").replaceChildren(...[verdict(review), explanation_id && explanationPanel(explanation_id),
+    signals(review), ...tests(review.report), requirements(review.report)].filter(Boolean));
   $("side").replaceChildren(...side(review));
 }
 

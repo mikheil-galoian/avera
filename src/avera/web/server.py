@@ -9,6 +9,10 @@ same comparator, classifier and gate as the CLI.
 from __future__ import annotations
 
 import json
+import secrets
+from collections import OrderedDict
+from http.client import HTTPException
+from threading import Lock
 import tempfile
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -27,6 +31,7 @@ from avera.ingestion.verification_results import load_verification_results
 from avera.reports.json_report import assessment_to_dict
 from avera.signals import load_signal_trace
 from avera.validation import validate_workspace
+from avera.web import explanation
 
 HOST = "127.0.0.1"
 MAX_BODY_BYTES = 20 * 1024 * 1024
@@ -135,7 +140,10 @@ class _Handler(BaseHTTPRequestHandler):
                 self._json(404, {"error": "No such check."})
                 return
             review = self._project(name)
-            self._json(422 if "error" in review else 200, review)
+            if "error" in review:
+                self._json(422, review)
+            else:
+                self._send_review(review)
         else:
             self._json(404, {"error": "Not found."})
 
@@ -146,7 +154,8 @@ class _Handler(BaseHTTPRequestHandler):
         if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
             self._json(415, {"error": "Send application/json."})
             return
-        if urlsplit(self.path).path != "/api/check":
+        path = urlsplit(self.path).path
+        if path not in {"/api/check", "/api/explain"}:
             self._json(404, {"error": "Not found."})
             return
         try:
@@ -162,6 +171,9 @@ class _Handler(BaseHTTPRequestHandler):
             return
         try:
             body = json.loads(self.rfile.read(length))
+            if path == "/api/explain":
+                self._explain(body)
+                return
             baseline, current = body["baseline"], body["current"]
             if not isinstance(baseline, str) or not isinstance(current, str):
                 raise TypeError
@@ -169,9 +181,38 @@ class _Handler(BaseHTTPRequestHandler):
             self._json(400, {"error": "Send the before and after files as text."})
             return
         try:
-            self._json(200, review_junit(baseline, current, self.server.policy))
+            self._send_review(review_junit(baseline, current, self.server.policy))
         except ValueError as exc:
             self._json(422, {"error": str(exc)})
+
+    def _send_review(self, review):
+        # A short-lived handle binds Explain to this snapshot, including uploaded runs.
+        key = secrets.token_urlsafe(24)
+        options = explanation.choices(review)
+        with self.server.cache_lock:
+            cache = self.server.explanations
+            cache[key] = options
+            if len(cache) > 32:
+                cache.popitem(last=False)
+        self._json(200, {**review, "explanation_id": key})
+
+    def _explain(self, body):
+        key = body.get("id") if isinstance(body, dict) else None
+        with self.server.cache_lock:
+            options = self.server.explanations.get(key) if isinstance(key, str) else None
+        if not options:
+            self._json(404, {"error": "Reopen this check to request an explanation."})
+            return
+        try:
+            text = explanation.explain(options)
+        except BlockingIOError:
+            self._json(409, {"error": "Bonsai is busy. Try again shortly."})
+        except (OSError, HTTPException):
+            self._json(503, {"error": "Local Bonsai is unavailable. The check is unchanged."})
+        except (ValueError, KeyError, TypeError, IndexError, RecursionError):
+            self._json(502, {"error": "Could not verify the explanation against this report."})
+        else:
+            self._json(200, {"text": text})
 
     def _project(self, name: str) -> dict[str, Any]:
         try:
@@ -210,6 +251,8 @@ class ReviewServer(ThreadingHTTPServer):
     def __init__(self, projects: dict[str, Path], policy: str, port: int = 0) -> None:
         load_builtin_policy(policy)
         self.projects = projects
+        self.cache_lock = Lock()
+        self.explanations = OrderedDict()
         self.policy = policy
         super().__init__((HOST, port), _Handler)
 

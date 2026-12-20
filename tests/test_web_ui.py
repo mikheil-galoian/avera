@@ -8,6 +8,7 @@ import shutil
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from avera.classify.verdicts import ALL_VERDICTS
@@ -76,6 +77,36 @@ class WebUiTest(unittest.TestCase):
         self.assertEqual(response.status, 200)
         self.assertEqual(len(review["signals"]), 8)
         self.assertEqual(review["report"]["introduced_failures"][0]["test_id"], "BMS-SIL-FASTCHARGE-01")
+
+    def explain(self, review):
+        return self.call("POST", "/api/explain", json.dumps({"id": review["explanation_id"]}),
+                         {"Content-Type": "application/json"})
+
+    @patch("avera.web.explanation._select")
+    def test_explanation_uses_snapshot_and_only_new_violations(self, select):
+        review = json.loads(self.call("GET", "/api/projects/bms-mixed-results")[1])
+        select.assert_not_called()
+        select.return_value = {"lead": 0, "evidence": 0, "next": 0}
+        response, data = self.explain(review)
+        self.assertEqual(response.status, 200)
+        self.assertIn("blocked", json.loads(data)["text"])
+        facts = select.call_args.args[0]["evidence"]
+        self.assertFalse(any("BMS-REQ-205" in line for line in facts))
+        self.assertTrue(any("BMS-REQ-112" in line for line in facts))
+
+    @patch("avera.web.explanation._select")
+    def test_invalid_or_offline_model_cannot_override_report(self, select):
+        review = json.loads(self.call("GET", "/api/projects/bms-fast-charge")[1])
+        self.assertEqual(self.explain({"explanation_id": "unknown"})[0].status, 404)
+        select.assert_not_called()
+        for bad in (-1, 999, True, "approve release", None):
+            select.return_value = {"lead": 0, "evidence": bad, "next": 0}
+            self.assertEqual(self.explain(review)[0].status, 502)
+        select.return_value = {"lead": 0, "evidence": 0, "next": 0, "gate": "pass"}
+        self.assertEqual(self.explain(review)[0].status, 502)
+        select.side_effect = ConnectionRefusedError()
+        self.assertEqual(self.explain(review)[0].status, 503)
+        self.assertEqual(json.loads(self.call("GET", "/api/projects/bms-fast-charge")[1])["gate"], "block")
 
     def test_only_listed_projects_are_served(self):
         for name in ("..", "%2e%2e%2fsrc", "nope", "bms-fast-charge%2f.."):
