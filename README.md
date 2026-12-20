@@ -146,9 +146,9 @@ pip install -e ".[demo]"
 avera analyze --project fixtures/bms-fast-charge --out reports
 ```
 
-Or try the **hosted demo preview** — no install:
-👉 [https://avera-production.up.railway.app](https://avera-production.up.railway.app)
-(Read-only preview of the Streamlit shell — not full self-service.)
+[Open the read-only change review demo](https://mikheil-galoian.github.io/avera/).
+Compare three synthetic battery checks and export their evidence. The AI summaries
+are recorded examples. No uploads or live inference are available in this preview.
 
 ---
 
@@ -251,7 +251,7 @@ Looking for engineering teams — running ordinary CI, or in automotive, aviatio
 
 **The pilot is simple:** one software change · one artifact family you already export · one 2-week review session. No infrastructure changes, no process disruption.
 
-📩 Contact: [mgaloyan79@gmail.com](mailto:mgaloyan79@gmail.com) · 🔗 Demo: [avera-production.up.railway.app](https://avera-production.up.railway.app)
+📩 Contact: [mgaloyan79@gmail.com](mailto:mgaloyan79@gmail.com) · 🔗 [Demo](https://mikheil-galoian.github.io/avera/)
 
 ---
 

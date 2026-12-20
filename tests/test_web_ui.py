@@ -108,6 +108,20 @@ class WebUiTest(unittest.TestCase):
         self.assertEqual(self.explain(review)[0].status, 503)
         self.assertEqual(json.loads(self.call("GET", "/api/projects/bms-fast-charge")[1])["gate"], "block")
 
+    @patch("avera.web.explanation._select")
+    def test_report_parity_after_explanation(self, select):
+        path = "/api/projects/bms-fast-charge"
+        def snapshot():
+            review = json.loads(self.call("GET", path)[1])
+            token = review.pop("explanation_id")
+            return review, token
+
+        before, token = snapshot()
+        select.side_effect = [{"lead": 0, "evidence": 0, "next": 0}, {}, ConnectionRefusedError()]
+        for expected in (200, 502, 503):
+            self.assertEqual(self.explain({"explanation_id": token})[0].status, expected)
+            self.assertEqual(snapshot()[0], before)
+
     def test_only_listed_projects_are_served(self):
         for name in ("..", "%2e%2e%2fsrc", "nope", "bms-fast-charge%2f.."):
             with self.subTest(name=name):

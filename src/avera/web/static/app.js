@@ -205,10 +205,12 @@ function explanationPanel(id) {
     el("small", {}, "Bonsai selects report facts. This summary does not affect the decision."));
 }
 
-function show({ explanation_id, ...review }) {
+function show({ explanation_id, ...review }, recording) {
   shown = review;
   $("policy").textContent = `Policy ${review.policy}`;
   $("main").replaceChildren(...[verdict(review), explanation_id && explanationPanel(explanation_id),
+    recording && panel("Recorded AI summary", el("p", {}, recording),
+      el("small", {}, "Bonsai selected these facts in a local run. The policy alone determines the result.")),
     signals(review), ...tests(review.report), requirements(review.report)].filter(Boolean));
   $("side").replaceChildren(...side(review));
 }
@@ -227,6 +229,11 @@ async function open(name) {
   const mine = ++request;
   mark(name);
   try {
+    if (window.samples) {
+      const { review, recording } = window.samples[name];
+      show(review, recording);
+      return;
+    }
     const review = await getJson(`/api/projects/${encodeURIComponent(name)}`);
     if (mine === request) show(review);
   } catch (error) {
@@ -234,6 +241,7 @@ async function open(name) {
   }
 }
 
+function enableUpload() {
 $("open-upload").addEventListener("click", () => { $("upload-error").textContent = ""; $("upload").showModal(); });
 $("close-upload").addEventListener("click", () => $("upload").close());
 $("upload-form").addEventListener("submit", async (event) => {
@@ -258,9 +266,14 @@ $("upload-form").addEventListener("submit", async (event) => {
   }
 });
 
+}
+
 (async () => {
   try {
-    const projects = await getJson("/api/projects");
+    if (!window.samples) enableUpload();
+    const projects = window.samples ? Object.values(window.samples).map(({review}) => ({
+      name: review.name, gate: review.gate, verdict: review.report.verdict,
+    })) : await getJson("/api/projects");
     $("checks").append(...projects.map((p) => {
       const b = el("button", { type: "button", class: "check", onclick: () => open(p.name) },
         el("span", {}, title(p.name)), el("span", { class: p.gate || "block" }, p.error ? "Error" : GATE_SHORT[p.gate] || p.gate),

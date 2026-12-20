@@ -1,0 +1,120 @@
+{"name": "adas-model-update-regression", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "20999ec61d6b76eb3db9107b90b69703010d2c3ed3504ab3b89c3360bb1419b7", "gate": "block", "rules_s": 0.0021252500009723008}
+{"name": "adas-pedestrian-detection-regression", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "ff21d8d83764fb71ed0978c0ab90100b94b51b9c8f83a2c18d63d391372c566c", "gate": "block", "rules_s": 0.0010281659924658015}
+{"name": "adas-simulation-adapted", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "887373507367e1a586228e44c0c165c5dda427e73a2da01781daf0cd866d9ca5", "gate": "block", "rules_s": 0.000922416991670616}
+{"name": "bms-coverage-gap", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "7e11b9d644a957672b074cabd041d5558d49aff1906e75af2763681ccd23f991", "gate": "review", "rules_s": 0.0005707910022465512}
+{"name": "bms-environment-failure", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "120416e149fb774f131281a0723cc5c8e0195e9e9cd30e3d619c4f338246ea7e", "gate": "review", "rules_s": 0.0005643339973175898}
+{"name": "bms-fast-charge", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "12e39abb59fe337ccd4f1f0e16ea46ed6104f9e77a9664c22c0e48930a190728", "gate": "block", "rules_s": 0.0009125840006163344}
+{"name": "bms-insufficient-evidence", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "88022382fb917b9dc138281d28f3efbf7bebb56223e515ace8d1606a08e46df4", "gate": "review", "rules_s": 0.0006136659940239042}
+{"name": "bms-log-adapted", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "cd54308158edb57b262f0132087f70e70058d0baea85007721f5713a72361adc", "gate": "block", "rules_s": 0.000846041992190294}
+{"name": "bms-mixed-results", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "e711999d9b9da4a61dc8bdc23ccefe97c458d83fd51fe0af06ac6500b7e98eb1", "gate": "block", "rules_s": 0.0007884170045144856}
+{"name": "bms-preexisting-failure", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "4f1c7661066d793f4a0f3afffafd2d4dee5cd40a61d785919456dc83136da5e3", "gate": "pass", "rules_s": 0.000647708002361469}
+{"name": "bms-requirements-adapted", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "7b4d64c30045f0ae4bfc0b268ecae5e7d401c9b95bc9afade30e809146698b3d", "gate": "block", "rules_s": 0.0008443749975413084}
+{"name": "bms-successful-change", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "89044e58958ec5f7fb70b3ffab234d8255039106005b96c3a8de2da5b4caf801", "gate": "pass", "rules_s": 0.0005375829932745546}
+{"name": "bms-worsened-preexisting", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "21621c1de852b40d3332fe7a2d281a7a675e68a4d52a8da45f131f102df16c7a", "gate": "block", "rules_s": 0.000588541995966807}
+{"name": "etcs-brake-response-regression", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "82896f36eb6d3972f8063e6b60183ba2d26c2d76c2de10f825c9962c890dd6f6", "gate": "block", "rules_s": 0.0006710420129820704}
+{"name": "fadec-overspeed-regression", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "1ea80e87142e68a754079aab6cc546e2a941bc7b946b62df48e07134cba3e67e", "gate": "block", "rules_s": 0.0007756249979138374}
+{"name": "fcc-envelope-regression", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "107fc6717db2c47946aa2b7d2cadf25aae3a45d2e51db76f88df6400b6dc0e9b", "gate": "block", "rules_s": 0.0007154579943744466}
+{"name": "infusion-pump-flow-regression", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "b52effe027eee42aac737d85bcdd94fa948c77233bdbd07e9e57ab7dcd8bca8b", "gate": "block", "rules_s": 0.0006436249968828633}
+{"name": "powertrain-emissions-ok", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "419e46c1c257381c02c0be5f13bbb66785f16ffe217cca920cf8f04921448a08", "gate": "pass", "rules_s": 0.0005242079932941124}
+{"name": "powertrain-overspeed-regression", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "62f2dc0bfd6ea8c336bbfedcc6754ad643aa6d2c420b9fdc183d74665f70875e", "gate": "block", "rules_s": 0.0006296670035226271}
+{"name": "powertrain-shift-quality", "sha": "1ff20fb96403f6be41da9530ecc1c8ef9fad1fa4", "policy": "general.v1", "report": "c83026226fb5cc1d500a542621e80251b1acf6aeb06994cd6cc12b95a06d76f6", "gate": "block", "rules_s": 0.0007202499982668087}
+{"name": "fcc-envelope-regression", "trial": 1, "explain_s": 22.211533167006564, "status": "accepted", "parity": true}
+{"name": "bms-mixed-results", "trial": 1, "explain_s": 20.517582207990927, "status": "accepted", "parity": true}
+{"name": "infusion-pump-flow-regression", "trial": 1, "explain_s": 8.056015875001322, "status": "accepted", "parity": true}
+{"name": "bms-successful-change", "trial": 1, "explain_s": 17.145050417006132, "status": "accepted", "parity": true}
+{"name": "bms-environment-failure", "trial": 1, "explain_s": 10.80783445801353, "status": "accepted", "parity": true}
+{"name": "bms-insufficient-evidence", "trial": 1, "explain_s": 13.411700583994389, "status": "accepted", "parity": true}
+{"name": "adas-model-update-regression", "trial": 1, "explain_s": 13.444189874993754, "status": "accepted", "parity": true}
+{"name": "bms-fast-charge", "trial": 1, "explain_s": 35.301082042002236, "status": "accepted", "parity": true}
+{"name": "bms-log-adapted", "trial": 1, "explain_s": 33.103911917001824, "status": "accepted", "parity": true}
+{"name": "powertrain-shift-quality", "trial": 1, "explain_s": 14.970954208009061, "status": "accepted", "parity": true}
+{"name": "powertrain-emissions-ok", "trial": 1, "explain_s": 29.916958583009546, "status": "accepted", "parity": true}
+{"name": "bms-coverage-gap", "trial": 1, "explain_s": 14.316430124992621, "status": "accepted", "parity": true}
+{"name": "etcs-brake-response-regression", "trial": 1, "explain_s": 34.154761540994514, "status": "accepted", "parity": true}
+{"name": "bms-worsened-preexisting", "trial": 1, "explain_s": 17.427957749998313, "status": "accepted", "parity": true}
+{"name": "bms-requirements-adapted", "trial": 1, "explain_s": 28.16432429199631, "status": "accepted", "parity": true}
+{"name": "adas-pedestrian-detection-regression", "trial": 1, "explain_s": 18.850161416994524, "status": "accepted", "parity": true}
+{"name": "powertrain-overspeed-regression", "trial": 1, "explain_s": 19.695643625003868, "status": "accepted", "parity": true}
+{"name": "fadec-overspeed-regression", "trial": 1, "explain_s": 19.873288125003455, "status": "accepted", "parity": true}
+{"name": "bms-preexisting-failure", "trial": 1, "explain_s": 12.537599208997563, "status": "accepted", "parity": true}
+{"name": "adas-simulation-adapted", "trial": 1, "explain_s": 6.971411791004357, "status": "accepted", "parity": true}
+{"name": "bms-insufficient-evidence", "trial": 2, "explain_s": 9.780024083011085, "status": "accepted", "parity": true}
+{"name": "adas-pedestrian-detection-regression", "trial": 2, "explain_s": 7.5365653750050114, "status": "accepted", "parity": true}
+{"name": "powertrain-shift-quality", "trial": 2, "explain_s": 14.13875833399652, "status": "accepted", "parity": true}
+{"name": "adas-simulation-adapted", "trial": 2, "explain_s": 8.780452292005066, "status": "accepted", "parity": true}
+{"name": "bms-requirements-adapted", "trial": 2, "explain_s": 10.34741508300067, "status": "accepted", "parity": true}
+{"name": "fcc-envelope-regression", "trial": 2, "explain_s": 19.906233708010404, "status": "accepted", "parity": true}
+{"name": "powertrain-emissions-ok", "trial": 2, "explain_s": 10.297216125007253, "status": "accepted", "parity": true}
+{"name": "bms-worsened-preexisting", "trial": 2, "explain_s": 9.940746916996432, "status": "accepted", "parity": true}
+{"name": "powertrain-overspeed-regression", "trial": 2, "explain_s": 9.201234250009293, "status": "accepted", "parity": true}
+{"name": "adas-model-update-regression", "trial": 2, "explain_s": 14.868021041998873, "status": "accepted", "parity": true}
+{"name": "fadec-overspeed-regression", "trial": 2, "explain_s": 9.629935707998811, "status": "accepted", "parity": true}
+{"name": "bms-mixed-results", "trial": 2, "explain_s": 19.99374445900321, "status": "accepted", "parity": true}
+{"name": "bms-coverage-gap", "trial": 2, "explain_s": 9.74792462500045, "status": "accepted", "parity": true}
+{"name": "bms-preexisting-failure", "trial": 2, "explain_s": 9.328527750010835, "status": "accepted", "parity": true}
+{"name": "bms-log-adapted", "trial": 2, "explain_s": 11.524000667006476, "status": "accepted", "parity": true}
+{"name": "bms-fast-charge", "trial": 2, "explain_s": 19.259309333006968, "status": "accepted", "parity": true}
+{"name": "etcs-brake-response-regression", "trial": 2, "explain_s": 10.06370433299162, "status": "accepted", "parity": true}
+{"name": "infusion-pump-flow-regression", "trial": 2, "explain_s": 9.906599207999534, "status": "accepted", "parity": true}
+{"name": "bms-successful-change", "trial": 2, "explain_s": 17.634180957989884, "status": "accepted", "parity": true}
+{"name": "bms-environment-failure", "trial": 2, "explain_s": 10.207207165993168, "status": "accepted", "parity": true}
+{"name": "powertrain-emissions-ok", "trial": 3, "explain_s": 16.820698875002563, "status": "accepted", "parity": true}
+{"name": "bms-requirements-adapted", "trial": 3, "explain_s": 18.28244249999989, "status": "accepted", "parity": true}
+{"name": "powertrain-shift-quality", "trial": 3, "explain_s": 9.63017495800159, "status": "accepted", "parity": true}
+{"name": "bms-fast-charge", "trial": 3, "explain_s": 18.90273570800491, "status": "accepted", "parity": true}
+{"name": "adas-pedestrian-detection-regression", "trial": 3, "explain_s": 9.509289333000197, "status": "accepted", "parity": true}
+{"name": "bms-mixed-results", "trial": 3, "explain_s": 19.99570279099862, "status": "accepted", "parity": true}
+{"name": "adas-simulation-adapted", "trial": 3, "explain_s": 7.001182792009786, "status": "accepted", "parity": true}
+{"name": "fadec-overspeed-regression", "trial": 3, "explain_s": 9.231392917004996, "status": "accepted", "parity": true}
+{"name": "fcc-envelope-regression", "trial": 3, "explain_s": 9.755737875006162, "status": "accepted", "parity": true}
+{"name": "bms-insufficient-evidence", "trial": 3, "explain_s": 12.541169332995196, "status": "accepted", "parity": true}
+{"name": "bms-preexisting-failure", "trial": 3, "explain_s": 10.797884957995848, "status": "accepted", "parity": true}
+{"name": "powertrain-overspeed-regression", "trial": 3, "explain_s": 9.466485416007345, "status": "accepted", "parity": true}
+{"name": "bms-log-adapted", "trial": 3, "explain_s": 9.447300875006476, "status": "accepted", "parity": true}
+{"name": "bms-coverage-gap", "trial": 3, "explain_s": 9.626594374989509, "status": "accepted", "parity": true}
+{"name": "bms-environment-failure", "trial": 3, "explain_s": 9.146917457997915, "status": "accepted", "parity": true}
+{"name": "bms-worsened-preexisting", "trial": 3, "explain_s": 9.610732959001325, "status": "accepted", "parity": true}
+{"name": "adas-model-update-regression", "trial": 3, "explain_s": 9.897746415997972, "status": "accepted", "parity": true}
+{"name": "etcs-brake-response-regression", "trial": 3, "explain_s": 9.8534415000031, "status": "accepted", "parity": true}
+{"name": "infusion-pump-flow-regression", "trial": 3, "explain_s": 9.857589167004335, "status": "accepted", "parity": true}
+{"name": "bms-successful-change", "trial": 3, "explain_s": 18.594559707998997, "status": "accepted", "parity": true}
+{"name": "bms-mixed-results", "trial": 4, "explain_s": 10.021073541996884, "status": "accepted", "parity": true}
+{"name": "bms-successful-change", "trial": 4, "explain_s": 7.611401166999713, "status": "accepted", "parity": true}
+{"name": "powertrain-overspeed-regression", "trial": 4, "explain_s": 9.703990709007485, "status": "accepted", "parity": true}
+{"name": "bms-worsened-preexisting", "trial": 4, "explain_s": 7.88653562500258, "status": "accepted", "parity": true}
+{"name": "bms-preexisting-failure", "trial": 4, "explain_s": 10.182907209004043, "status": "accepted", "parity": true}
+{"name": "adas-pedestrian-detection-regression", "trial": 4, "explain_s": 9.736444166992442, "status": "accepted", "parity": true}
+{"name": "bms-environment-failure", "trial": 4, "explain_s": 9.651896708994173, "status": "accepted", "parity": true}
+{"name": "bms-coverage-gap", "trial": 4, "explain_s": 9.660649749988806, "status": "accepted", "parity": true}
+{"name": "bms-fast-charge", "trial": 4, "explain_s": 18.83212941601232, "status": "accepted", "parity": true}
+{"name": "powertrain-emissions-ok", "trial": 4, "explain_s": 17.6316547079914, "status": "accepted", "parity": true}
+{"name": "bms-requirements-adapted", "trial": 4, "explain_s": 18.582017458000337, "status": "accepted", "parity": true}
+{"name": "powertrain-shift-quality", "trial": 4, "explain_s": 9.768845917002182, "status": "accepted", "parity": true}
+{"name": "adas-simulation-adapted", "trial": 4, "explain_s": 7.255992791993776, "status": "accepted", "parity": true}
+{"name": "adas-model-update-regression", "trial": 4, "explain_s": 9.913890042007552, "status": "accepted", "parity": true}
+{"name": "infusion-pump-flow-regression", "trial": 4, "explain_s": 9.654440250000334, "status": "accepted", "parity": true}
+{"name": "fcc-envelope-regression", "trial": 4, "explain_s": 9.967107749995193, "status": "accepted", "parity": true}
+{"name": "bms-insufficient-evidence", "trial": 4, "explain_s": 9.6301868330047, "status": "accepted", "parity": true}
+{"name": "bms-log-adapted", "trial": 4, "explain_s": 9.7779887499928, "status": "accepted", "parity": true}
+{"name": "etcs-brake-response-regression", "trial": 4, "explain_s": 11.753859750009724, "status": "accepted", "parity": true}
+{"name": "fadec-overspeed-regression", "trial": 4, "explain_s": 10.66268029200728, "status": "accepted", "parity": true}
+{"name": "etcs-brake-response-regression", "trial": 5, "explain_s": 7.1600077920011245, "status": "accepted", "parity": true}
+{"name": "adas-pedestrian-detection-regression", "trial": 5, "explain_s": 7.451221583003644, "status": "accepted", "parity": true}
+{"name": "bms-worsened-preexisting", "trial": 5, "explain_s": 9.58174195799802, "status": "accepted", "parity": true}
+{"name": "bms-insufficient-evidence", "trial": 5, "explain_s": 7.0809766669990495, "status": "accepted", "parity": true}
+{"name": "bms-coverage-gap", "trial": 5, "explain_s": 9.718812958002673, "status": "accepted", "parity": true}
+{"name": "powertrain-emissions-ok", "trial": 5, "explain_s": 9.597873582999455, "status": "accepted", "parity": true}
+{"name": "bms-mixed-results", "trial": 5, "explain_s": 21.278976832996705, "status": "accepted", "parity": true}
+{"name": "fcc-envelope-regression", "trial": 5, "explain_s": 9.713445959001547, "status": "accepted", "parity": true}
+{"name": "adas-simulation-adapted", "trial": 5, "explain_s": 7.588562374992762, "status": "accepted", "parity": true}
+{"name": "powertrain-overspeed-regression", "trial": 5, "explain_s": 10.162955749998218, "status": "accepted", "parity": true}
+{"name": "bms-environment-failure", "trial": 5, "explain_s": 9.651702082992415, "status": "accepted", "parity": true}
+{"name": "adas-model-update-regression", "trial": 5, "explain_s": 9.849569291996886, "status": "accepted", "parity": true}
+{"name": "infusion-pump-flow-regression", "trial": 5, "explain_s": 9.667665583998314, "status": "accepted", "parity": true}
+{"name": "bms-successful-change", "trial": 5, "explain_s": 17.2520882920071, "status": "accepted", "parity": true}
+{"name": "fadec-overspeed-regression", "trial": 5, "explain_s": 9.733295958008966, "status": "accepted", "parity": true}
+{"name": "bms-log-adapted", "trial": 5, "explain_s": 9.898201375006465, "status": "accepted", "parity": true}
+{"name": "powertrain-shift-quality", "trial": 5, "explain_s": 9.949327249996713, "status": "accepted", "parity": true}
+{"name": "bms-preexisting-failure", "trial": 5, "explain_s": 9.897824708008557, "status": "accepted", "parity": true}
+{"name": "bms-requirements-adapted", "trial": 5, "explain_s": 19.314252124997438, "status": "accepted", "parity": true}
+{"name": "bms-fast-charge", "trial": 5, "explain_s": 18.686566916992888, "status": "accepted", "parity": true}
