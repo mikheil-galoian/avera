@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVERA change review</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><style>:root{color-scheme:dark;--bg:#0b0f14;--panel:#11161d;--line:#1d2733;--text:#e8eef5;--soft:#c4d0dc;--muted:#9fb0c0;--accent:#7dd3fc;--block:#f87171;--pass:#36d399;--review:#fde047;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+code,.mono{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+h1,h2,p,ul,dl,dd{margin:0}
+h1{font-size:32px;line-height:1.2;text-wrap:balance}
+h2{font-size:17px;font-weight:600}
+.muted{color:var(--muted)}
+.block{color:var(--block)}.pass{color:var(--pass)}.review{color:var(--review)}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:16px 28px;border-bottom:1px solid var(--line);color:var(--muted)}
+.top strong{font-size:20px;letter-spacing:.06em;color:var(--text)}
+.top code{margin-left:auto}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr) 300px;gap:24px;padding:24px 28px;align-items:start}
+nav,main,aside{display:flex;flex-direction:column;gap:20px;min-width:0}
+main:focus{outline:none}
+nav{gap:16px}nav h2{padding:0 14px}
+#checks{display:flex;flex-direction:column;gap:2px}
+button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+button:hover{border-color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+button.check{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:11px 14px;border-color:transparent;text-align:left}
+button.check:hover{background:var(--panel)}
+button.check[aria-current=true]{background:var(--line)}
+button.check small{grid-column:1/-1;font-size:13px;font-weight:400;color:var(--muted)}
+.panel{display:flex;flex-direction:column;gap:14px;padding:22px 24px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.verdict{gap:14px;padding:26px 28px}
+.verdict .status{font-weight:600}
+.verdict.is-block{background:#1a1113;border-color:#3a2326}
+.lead{max-width:64ch;color:var(--soft);font-size:16px}
+.facts{display:flex;flex-wrap:wrap;gap:16px 28px}
+.facts dt{font-size:13px;color:var(--muted)}
+.facts dd{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{width:100%;min-width:560px;border-collapse:collapse}
+thead th{white-space:nowrap}
+th{padding:0 12px 10px 0;text-align:left;font-size:13px;font-weight:500;color:var(--muted)}
+td,tbody th{padding:13px 12px 13px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top;font-size:15px;font-weight:400;color:var(--text)}
+td{font-variant-numeric:tabular-nums;white-space:nowrap}
+aside code{font-size:12px}
+tbody th code{display:block;color:var(--accent)}
+tbody th small{display:block;font-size:13px;color:var(--muted)}
+ul{display:flex;flex-direction:column;gap:8px;padding:0;list-style:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button[aria-pressed=true]{background:var(--line)}
+svg{display:block;width:100%;min-width:520px}
+svg text{fill:var(--muted);font-size:12px}
+svg .grid{stroke:var(--line)}
+svg .limit{stroke:var(--review);stroke-width:1.5;stroke-dasharray:6 5}
+svg .before{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:2 4}
+svg .line{fill:none;stroke:var(--text);stroke-width:2.5}
+svg text.limit-text{fill:var(--review)}svg text.before-text{fill:var(--accent)}
+svg text.value{fill:var(--text);font-weight:600}svg text.over{fill:var(--block)}
+svg circle{fill:var(--text)}svg circle.over{fill:var(--block)}
+.error{color:var(--block)}
+dialog{width:min(460px,calc(100vw - 32px));padding:24px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text)}
+dialog::backdrop{background:rgb(0 0 0/.6)}
+form{display:flex;flex-direction:column;gap:16px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+input{font:inherit;font-weight:400;max-width:100%;color:var(--muted)}
+.row{display:flex;justify-content:flex-end;gap:10px}
+@media (max-width:1180px){.layout{grid-template-columns:240px minmax(0,1fr)}aside{grid-column:2}}
+@media (max-width:760px){.layout{grid-template-columns:minmax(0,1fr);padding:16px}aside{grid-column:1}.top{padding:14px 16px}h1{font-size:26px}.panel{padding:18px}}
+</style>
+
+</head>
+<body>
+<header class="top"><strong>AVERA</strong><span>Change review</span><code id="policy"></code></header>
+<div class="layout">
+<nav aria-label="Checks">
+<strong>Synthetic examples</strong>
+<h2 id="checks-title">Checks</h2>
+<div id="checks" aria-labelledby="checks-title"></div>
+</nav>
+<main id="main" tabindex="-1" aria-live="polite"><p class="muted">Loading checks…</p></main>
+<aside id="side"></aside>
+</div>
+
+<script>window.samples={"bms-fast-charge": {"review": {"name": "bms-fast-charge", "gate": "block", "gate_reasons": ["blocking verdict: confirmed_regression", "risk high exceeds allowed risk medium"], "policy": "general.v1", "report": {"verdict": "confirmed_regression", "risk": "high", "confidence": "high", "schema_version": "avera.assessment.v0.2", "confidence_score": 0.95, "affected_requirements": [{"id": "BMS-REQ-112", "component": "BMS Thermal Control", "requirement": "Maximum cell temperature during fast charging must not exceed 50 C", "metric": "max_cell_temp_c", "operator": "\u003c=", "threshold": 50.0, "safety_level": "high", "next_checks": ["BMS-HIL-FASTCHARGE-07"], "metadata": {}}, {"id": "BMS-REQ-118", "component": "BMS Thermal Control", "requirement": "Cooling response delay during fast charging must not exceed 500 ms", "metric": "cooling_response_ms", "operator": "\u003c=", "threshold": 500.0, "safety_level": "medium", "next_checks": ["BMS-HIL-FASTCHARGE-07"], "metadata": {}}], "affected_components": ["BMS Thermal Control"], "affected_files": ["src/bms/thermal_manager.c"], "introduced_failures": [{"test_id": "BMS-SIL-FASTCHARGE-01", "component": "BMS Thermal Control", "baseline_status": "passed", "current_status": "failed", "classification": "introduced_failure", "baseline_metrics": {"max_cell_temp_c": 47.1, "cooling_response_ms": 420}, "current_metrics": {"max_cell_temp_c": 52.8, "cooling_response_ms": 610}, "metric_deltas": [{"test_id": "BMS-SIL-FASTCHARGE-01", "metric": "cooling_response_ms", "baseline": 420.0, "current": 610.0, "delta": 190.0, "percent_delta": 45.23809523809524}, {"test_id": "BMS-SIL-FASTCHARGE-01", "metric": "max_cell_temp_c", "baseline": 47.1, "current": 52.8, "delta": 5.699999999999996, "percent_delta": 12.101910828025469}], "evidence": ["BMS-SIL-FASTCHARGE-01: introduced failure.", "Maximum cell temperature exceeded fast-charge threshold after the cooling logic change.", "cooling_response_ms increased from 420 to 610.", "max_cell_temp_c increased from 47.1 to 52.8."]}], "preexisting_failures": [], "threshold_evidence": [{"requirement_id": "BMS-REQ-112", "metric": "max_cell_temp_c", "operator": "\u003c=", "threshold": 50.0, "baseline_value": 47.1, "current_value": 52.8, "baseline_passed": true, "current_passed": false, "test_id": "BMS-SIL-FASTCHARGE-01"}, {"requirement_id": "BMS-REQ-118", "metric": "cooling_response_ms", "operator": "\u003c=", "threshold": 500.0, "baseline_value": 420.0, "current_value": 610.0, "baseline_passed": true, "current_passed": false, "test_id": "BMS-SIL-FASTCHARGE-01"}], "evidence_summary": ["Verdict is confirmed regression.", "BMS-SIL-FASTCHARGE-01 failed only in the current run.", "max_cell_temp_c for BMS-REQ-112 was 52.8, outside \u003c= 50.", "cooling_response_ms for BMS-REQ-118 was 610, outside \u003c= 500.", "Mapped affected files: src/bms/thermal_manager.c.", "cooling_response_ms materially worsened from 420.0 to 610.0.", "max_cell_temp_c materially worsened from 47.1 to 52.8."], "recommended_next_checks": ["BMS-HIL-FASTCHARGE-07"], "comparison_summary": {"total_tests": 1, "introduced_failures": 1, "preexisting_failures": 0, "resolved_failures": 0, "missing_baseline": 0, "missing_current": 0, "unchanged_passes": 0, "metric_deltas": 2}, "rules_triggered": ["R1_confirmed_threshold_regression", "R2_introduced_test_failure", "signal_baseline_pass_current_threshold_fail", "signal_introduced_failure_present", "signal_material_metric_worsening"], "confidence_factors": ["+ baseline_current_pair_present", "+ introduced_failure_detected", "+ threshold_crossing_detected", "+ requirement_mapped", "+ affected_file_mapped"], "risk_drivers": ["verdict:confirmed_regression", "risk:high", "safety_level:high", "safety_level:medium", "threshold_failed:BMS-REQ-112:max_cell_temp_c", "threshold_failed:BMS-REQ-118:cooling_response_ms"]}, "change_description": "An engineer changed the BMS fast-charge cooling logic in src/bms/thermal_manager.c.\n\nThe intended behavior was to reduce unnecessary coolant pump activity during early fast charging.\nThe observed current run shows slower cooling response and a maximum cell temperature above the\nBMS-REQ-112 threshold. AVERA should map the changed file to BMS Thermal Control, compare baseline\nand current verification results, and classify the outcome as a high-confidence confirmed regression.", "signals": [{"t": 0.0, "test_id": "BMS-SIL-FASTCHARGE-01", "signal": "max_cell_temp_c", "value": 44.2, "unit": "C"}, {"t": 5000.0, "test_id": "BMS-SIL-FASTCHARGE-01", "signal": "max_cell_temp_c", "value": 47.9, "unit": "C"}, {"t": 10000.0, "test_id": "BMS-SIL-FASTCHARGE-01", "signal": "max_cell_temp_c", "value": 50.6, "unit": "C"}, {"t": 15000.0, "test_id": "BMS-SIL-FASTCHARGE-01", "signal": "max_cell_temp_c", "value": 52.8, "unit": "C"}, {"t": 0.0, "test_id": "BMS-SIL-FASTCHARGE-01", "signal": "cooling_response_ms", "value": 420.0, "unit": "ms"}, {"t": 5000.0, "test_id": "BMS-SIL-FASTCHARGE-01", "signal": "cooling_response_ms", "value": 510.0, "unit": "ms"}, {"t": 10000.0, "test_id": "BMS-SIL-FASTCHARGE-01", "signal": "cooling_response_ms", "value": 580.0, "unit": "ms"}, {"t": 15000.0, "test_id": "BMS-SIL-FASTCHARGE-01", "signal": "cooling_response_ms", "value": 610.0, "unit": "ms"}]}, "recording": "The check was blocked. AVERA reports confirmed regression (risk: high). In BMS-SIL-FASTCHARGE-01, max cell temp c went from 47.1 to 52.8, outside the limit for BMS-REQ-112 (\u003c= 50.0). Suggested next check: BMS-HIL-FASTCHARGE-07."}, "bms-insufficient-evidence": {"review": {"name": "bms-insufficient-evidence", "gate": "review", "gate_reasons": ["manual review verdict: insufficient_evidence", "confidence_score 0.39 below minimum 0.50"], "policy": "general.v1", "report": {"verdict": "insufficient_evidence", "risk": "unknown", "confidence": "low", "schema_version": "avera.assessment.v0.2", "confidence_score": 0.39, "affected_requirements": [{"id": "BMS-REQ-118", "component": "BMS Thermal Control", "requirement": "Cooling response delay during fast charging must not exceed 500 ms", "metric": "cooling_response_ms", "operator": "\u003c=", "threshold": 500.0, "safety_level": "medium", "next_checks": ["BMS-HIL-FASTCHARGE-07"], "metadata": {}}], "affected_components": ["BMS Thermal Control"], "affected_files": ["src/bms/thermal_manager.c"], "introduced_failures": [], "preexisting_failures": [], "threshold_evidence": [{"requirement_id": "BMS-REQ-112", "metric": "max_cell_temp_c", "operator": "\u003c=", "threshold": 50.0, "baseline_value": 47.8, "current_value": null, "baseline_passed": true, "current_passed": null, "test_id": "BMS-SIL-FASTCHARGE-01"}, {"requirement_id": "BMS-REQ-118", "metric": "cooling_response_ms", "operator": "\u003c=", "threshold": 500.0, "baseline_value": 440.0, "current_value": 472.0, "baseline_passed": true, "current_passed": true, "test_id": "BMS-SIL-FASTCHARGE-01"}], "evidence_summary": ["Verdict is insufficient evidence.", "Mapped affected files: src/bms/thermal_manager.c."], "recommended_next_checks": ["BMS-HIL-FASTCHARGE-07"], "comparison_summary": {"total_tests": 1, "introduced_failures": 0, "preexisting_failures": 0, "resolved_failures": 0, "missing_baseline": 0, "missing_current": 0, "unchanged_passes": 0, "metric_deltas": 1}, "rules_triggered": ["R8_insufficient_evidence", "signal_unrecognized_or_inconclusive_status"], "confidence_factors": ["+ baseline_current_pair_present", "+ requirement_mapped", "+ affected_file_mapped", "- incomplete_or_inconclusive_current_evidence"], "risk_drivers": ["verdict:insufficient_evidence", "risk:unknown", "safety_level:medium", "threshold_passed:BMS-REQ-118:cooling_response_ms"]}, "change_description": "An engineer changed the BMS fast-charge cooling logic in src/bms/thermal_manager.c.\n\nThe current verification run is inconclusive because the maximum cell temperature metric is missing.\nAVERA should avoid assigning fault without comparable baseline and current evidence, classify the\noutcome as insufficient evidence, and request a rerun of the mapped HIL check.", "signals": []}, "recording": "The check requires review. AVERA reports insufficient evidence (risk: unknown). BMS-REQ-112 has no current measurement to verify its limit. Suggested next check: BMS-HIL-FASTCHARGE-07."}, "bms-successful-change": {"review": {"name": "bms-successful-change", "gate": "pass", "gate_reasons": ["report satisfies gate policy"], "policy": "general.v1", "report": {"verdict": "successful_change", "risk": "low", "confidence": "high", "schema_version": "avera.assessment.v0.2", "confidence_score": 0.95, "affected_requirements": [{"id": "BMS-REQ-112", "component": "BMS Thermal Control", "requirement": "Maximum cell temperature during fast charging must not exceed 50 C", "metric": "max_cell_temp_c", "operator": "\u003c=", "threshold": 50.0, "safety_level": "high", "next_checks": ["BMS-HIL-FASTCHARGE-07"], "metadata": {}}, {"id": "BMS-REQ-118", "component": "BMS Thermal Control", "requirement": "Cooling response delay during fast charging must not exceed 500 ms", "metric": "cooling_response_ms", "operator": "\u003c=", "threshold": 500.0, "safety_level": "medium", "next_checks": ["BMS-HIL-FASTCHARGE-07"], "metadata": {}}], "affected_components": ["BMS Thermal Control"], "affected_files": ["src/bms/thermal_manager.c"], "introduced_failures": [], "preexisting_failures": [], "threshold_evidence": [{"requirement_id": "BMS-REQ-112", "metric": "max_cell_temp_c", "operator": "\u003c=", "threshold": 50.0, "baseline_value": 48.6, "current_value": 46.2, "baseline_passed": true, "current_passed": true, "test_id": "BMS-SIL-FASTCHARGE-01"}, {"requirement_id": "BMS-REQ-118", "metric": "cooling_response_ms", "operator": "\u003c=", "threshold": 500.0, "baseline_value": 455.0, "current_value": 390.0, "baseline_passed": true, "current_passed": true, "test_id": "BMS-SIL-FASTCHARGE-01"}], "evidence_summary": ["Verdict is successful change.", "Mapped affected files: src/bms/thermal_manager.c."], "recommended_next_checks": ["BMS-HIL-FASTCHARGE-07"], "comparison_summary": {"total_tests": 1, "introduced_failures": 0, "preexisting_failures": 0, "resolved_failures": 0, "missing_baseline": 0, "missing_current": 0, "unchanged_passes": 1, "metric_deltas": 2}, "rules_triggered": ["R7_successful_covered_change"], "confidence_factors": ["+ baseline_current_pair_present", "+ requirement_mapped", "+ affected_file_mapped"], "risk_drivers": ["verdict:successful_change", "risk:low", "safety_level:high", "safety_level:medium", "threshold_passed:BMS-REQ-112:max_cell_temp_c", "threshold_passed:BMS-REQ-118:cooling_response_ms"]}, "change_description": "An engineer adjusted the BMS fast-charge cooling logic in src/bms/thermal_manager.c.\n\nThe intended behavior was to improve cooling ramp timing without increasing thermal risk.\nBoth baseline and current verification runs pass the mapped BMS Thermal Control requirements,\nand the current run improves maximum cell temperature and cooling response metrics. AVERA should\nclassify the outcome as a successful change with low risk and high confidence.", "signals": []}, "recording": "The check passed. AVERA reports successful change (risk: low). In BMS-SIL-FASTCHARGE-01, max cell temp c went from 48.6 to 46.2, within the limit for BMS-REQ-112 (\u003c= 50.0). Suggested next check: BMS-HIL-FASTCHARGE-07."}};</script><script>"use strict";
+const $ = (id) => document.getElementById(id);
+const GATE = { block: "Blocked", review: "Needs review", pass: "Passed" };
+const GATE_SHORT = { block: "Block", review: "Review", pass: "Pass" };
+const ACRONYMS = new Set(["bms", "adas", "etcs", "fadec", "fcc"]);
+let request = 0;
+let shown = null;
+
+// Text always goes in as text nodes: reports carry names written by other people.
+function el(tag, attrs = {}, ...children) {
+  const svg = ["svg", "line", "text", "circle", "polyline"].includes(tag);
+  const node = svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === "onclick") node.addEventListener("click", value);
+    else node.setAttribute(key, value);
+  }
+  node.append(...children.filter((c) => c !== null && c !== undefined));
+  return node;
+}
+const words = (s) => String(s).replaceAll("_", " ");
+const sentence = (s) => { const t = words(s); return t.charAt(0).toUpperCase() + t.slice(1); };
+const title = (name) => {
+  const t = name.split("-").map((w) => (ACRONYMS.has(w) ? w.toUpperCase() : w)).join(" ");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+// "max_cell_temp_c" in C reads as "Max cell temp, C".
+const signalName = ({ signal, unit }) => {
+  const suffix = `_${unit.toLowerCase()}`;
+  return `${sentence(signal.endsWith(suffix) ? signal.slice(0, -suffix.length) : signal)}, ${unit}`;
+};
+const num = (v) => (v === null || v === undefined ? "No result" : String(Number(Number(v).toFixed(4))));
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const panel = (heading, ...children) => el("section", { class: "panel" }, el("h2", {}, heading), ...children);
+
+async function getJson(url, options) {
+  const response = await fetch(url, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "AVERA could not answer.");
+  return data;
+}
+
+function explain(report) {
+  const broken = report.introduced_failures.length;
+  const over = report.threshold_evidence.filter((t) => t.current_passed === false && t.baseline_passed !== false).length;
+  const old = report.preexisting_failures.length;
+  switch (report.verdict) {
+    case "confirmed_regression": {
+      const facts = [];
+      if (broken) facts.push(`${count(broken, "test", "tests")} passed before and ${broken === 1 ? "fails" : "fail"} now.`);
+      if (over) facts.push(`${count(over, "requirement limit is", "requirement limits are")} newly broken.`);
+      return ["This change broke something that worked", facts.join(" ")];
+    }
+    case "successful_change": return ["This change broke nothing that was tested", "Tests that passed before still pass."];
+    case "preexisting_failure": return ["This failure was there before the change", `${count(old, "test", "tests")} failed both before and after.`];
+    case "insufficient_evidence": return ["There is not enough evidence to decide", "Some results are missing, so a person has to look."];
+    case "possible_regression": return ["This change may have broken something", "The signs point to a regression, but the proof is not complete."];
+    case "worsened_preexisting_failure": return ["A failure that was already there got worse", `${count(old, "test", "tests")} failed before the change too, and the measured values are worse now.`];
+    case "environment_failure": return ["The test environment failed, not the change", "Fix the environment and run the tests again."];
+    case "requirements_coverage_gap": return ["Some requirements were not tested", "No result covers them, so the change cannot be approved by rules alone."];
+    case "expected_change": return ["This change did what was expected", "No working test was broken."];
+    default: return [sentence(report.verdict), ""];
+  }
+}
+
+function verdict(review) {
+  const r = review.report;
+  const [headline, lead] = explain(r);
+  const facts = [["Verdict", words(r.verdict)], ["Risk", words(r.risk)], ["Confidence score", num(r.confidence_score)]];
+  if (r.affected_files.length) facts.push([r.affected_files.length === 1 ? "Affected file" : "Affected files", r.affected_files.join(", ")]);
+  return el("section", { class: `panel verdict is-${review.gate}` },
+    el("span", { class: `status ${review.gate}` }, GATE[review.gate] || review.gate),
+    el("h1", {}, headline),
+    lead ? el("p", { class: "lead" }, lead) : null,
+    el("dl", { class: "facts" }, ...facts.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v)))));
+}
+
+function tests(report) {
+  const groups = [["Passed before, fails now", report.introduced_failures], ["Failed before and after", report.preexisting_failures]];
+  return groups.filter(([, list]) => list.length).map(([heading, list]) =>
+    panel(heading, el("ul", {}, ...list.map((t) => el("li", {}, el("code", {}, t.test_id))))));
+}
+
+function requirements(report) {
+  if (!report.threshold_evidence.length) return null;
+  const names = new Map(report.affected_requirements.map((r) => [r.id, r.requirement]));
+  // Broken limits first, then unknown, then the ones that hold.
+  const rank = (t) => (t.current_passed === false ? 0 : t.current_passed === null ? 1 : 2);
+  const ordered = [...report.threshold_evidence].sort((a, b) => rank(a) - rank(b));
+  const rows = ordered.map((t) => el("tr", {},
+    el("th", { scope: "row" }, el("code", {}, t.requirement_id), names.get(t.requirement_id) || words(t.metric), el("small", {}, `${t.metric} in ${t.test_id}`)),
+    el("td", {}, `${t.operator} ${num(t.threshold)}`),
+    el("td", {}, num(t.baseline_value)),
+    el("td", t.current_passed === false ? { class: "block" } : {}, num(t.current_value)),
+    el("td", {}, t.current_passed === null ? "Unknown" : t.current_passed ? "Within limit" : "Outside limit")));
+  const head = ["Requirement", "Limit", "Before", "After", "Result"].map((h) => el("th", { scope: "col" }, h));
+  return panel("Requirements", el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ...head)), el("tbody", {}, ...rows))));
+}
+
+function step(span) {
+  const base = 10 ** Math.floor(Math.log10(span / 4));
+  return [1, 2, 5, 10].map((m) => m * base).find((s) => span / s <= 5);
+}
+
+function chart(points, threshold) {
+  const L = 56, R = 616, T = 22, B = 196;
+  const values = points.map((p) => p.value);
+  const guides = threshold ? [threshold.threshold, threshold.baseline_value].filter((v) => v !== null) : [];
+  let lo = Math.min(...values, ...guides), hi = Math.max(...values, ...guides);
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const s = step(hi - lo);
+  lo = Math.floor(lo / s) * s; hi = Math.ceil(hi / s) * s;
+  const t0 = points[0].t, t1 = points.at(-1).t || 1;
+  const x = (t) => (t1 === t0 ? (L + R) / 2 : L + ((t - t0) / (t1 - t0)) * (R - L));
+  const y = (v) => B - ((v - lo) / (hi - lo)) * (B - T);
+  const over = (v) => threshold && ({ "<=": v > threshold.threshold, "<": v >= threshold.threshold, ">=": v < threshold.threshold, ">": v <= threshold.threshold })[threshold.operator];
+  const unit = points[0].unit;
+  const svg = el("svg", { viewBox: "0 0 640 224", role: "img", "aria-label": `${words(points[0].signal)}: from ${num(values[0])} to ${num(values.at(-1))} ${unit}${threshold ? `, limit ${num(threshold.threshold)}` : ""}` });
+  for (let i = 0; i <= Math.round((hi - lo) / s); i += 1) {
+    const v = lo + i * s;
+    svg.append(el("line", { class: "grid", x1: L, x2: R, y1: y(v), y2: y(v) }), el("text", { x: L - 10, y: y(v) + 4, "text-anchor": "end" }, num(v)));
+  }
+  if (threshold) {
+    const lim = y(threshold.threshold);
+    svg.append(el("line", { class: "limit", x1: L, x2: R, y1: lim, y2: lim }), el("text", { class: "limit-text", x: L + 8, y: lim - 7 }, `Limit ${num(threshold.threshold)} ${unit}`));
+    if (threshold.baseline_value !== null) {
+      const b = y(threshold.baseline_value);
+      svg.append(el("line", { class: "before", x1: L, x2: R, y1: b, y2: b }), el("text", { class: "before-text", x: R, y: b + 17, "text-anchor": "end" }, `Before the change ${num(threshold.baseline_value)} ${unit}`));
+    }
+  }
+  svg.append(el("polyline", { class: "line", points: points.map((p) => `${x(p.t)},${y(p.value)}`).join(" ") }));
+  points.forEach((p, i) => {
+    const bad = over(p.value) ? " over" : "";
+    const last = i === points.length - 1;
+    if (points.length <= 30) svg.append(el("circle", { class: bad.trim(), cx: x(p.t), cy: y(p.value), r: 4.5 }));
+    if (points.length <= 8 || last || i === 0) {
+      svg.append(
+        el("text", { class: `value${bad}`, x: x(p.t) + (i === 0 && !last ? 8 : 0), y: y(p.value) - 11, "text-anchor": last ? "end" : i === 0 ? "start" : "middle" }, num(p.value)),
+        el("text", { x: x(p.t), y: 218, "text-anchor": "middle" }, `${num(p.t / 1000)} s`));
+    }
+  });
+  return el("div", { class: "scroll" }, svg);
+}
+
+function signals(review) {
+  const groups = new Map();
+  for (const p of review.signals) {
+    const key = JSON.stringify([p.test_id, p.signal]);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(p);
+  }
+  if (!groups.size) return null;
+  const list = [...groups.values()].map((points) => ({
+    points: points.sort((a, b) => a.t - b.t),
+    threshold: review.report.threshold_evidence.find((t) => t.test_id === points[0].test_id && t.metric === points[0].signal),
+  }));
+  const body = el("div");
+  const draw = (i) => {
+    body.replaceChildren(chart(list[i].points, list[i].threshold));
+    [...tabs.children].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+  };
+  const tabs = el("div", { class: "tabs" }, ...list.map(({ points }, i) =>
+    el("button", { type: "button", onclick: () => draw(i) }, signalName(points[0]))));
+  const worst = list.findIndex((s) => s.threshold && s.threshold.current_passed === false);
+  draw(Math.max(0, worst));
+  return panel("Measured during the test, after the change", tabs, body);
+}
+
+function side(review) {
+  const r = review.report;
+  const parts = [panel("Why this decision", el("p", {}, "Fixed rules decided this. The same files always give the same result."),
+    el("ul", {}, ...review.gate_reasons.map((x) => el("li", {}, x))),
+    el("ul", {}, ...r.rules_triggered.map((x) => el("li", {}, el("code", {}, x)))))];
+  if (review.change_description) parts.push(panel("What was changed", ...review.change_description.split(/\n\s*\n/).map((t) => el("p", {}, t))));
+  if (r.recommended_next_checks.length) parts.push(panel("Tests to run next", el("ul", {}, ...r.recommended_next_checks.map((x) => el("li", {}, el("code", {}, x))))));
+  parts.push(el("button", { type: "button", class: "primary", id: "export", onclick: exportReview }, "Export evidence"));
+  return parts;
+}
+
+function exportReview() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(shown, null, 2)], { type: "application/json" }));
+  const link = el("a", { href: url, download: `avera-${shown.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json` });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function explanationPanel(id) {
+  const result = el("p", { role: "status" });
+  const button = el("button", { type: "button", onclick: async () => {
+    button.disabled = true;
+    result.textContent = "Bonsai is reviewing the evidence locally…";
+    try {
+      const data = await getJson("/api/explain", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      result.textContent = data.text;
+      button.remove();
+    } catch (error) {
+      result.textContent = error.message;
+      button.disabled = false;
+      button.textContent = "Try again";
+    }
+  } }, "Explain");
+  return panel("Local AI summary", button, result,
+    el("small", {}, "Bonsai selects report facts. This summary does not affect the decision."));
+}
+
+function show({ explanation_id, ...review }, recording) {
+  shown = review;
+  $("policy").textContent = `Policy ${review.policy}`;
+  $("main").replaceChildren(...[verdict(review), explanation_id && explanationPanel(explanation_id),
+    recording && panel("Recorded AI summary", el("p", {}, recording),
+      el("small", {}, "Bonsai selected these facts in a local run. The policy alone determines the result.")),
+    signals(review), ...tests(review.report), requirements(review.report)].filter(Boolean));
+  $("side").replaceChildren(...side(review));
+}
+
+function showError(message) {
+  shown = null;
+  $("main").replaceChildren(panel("This check could not be opened", el("p", { class: "error" }, message)));
+  $("side").replaceChildren();
+}
+
+function mark(name) {
+  for (const b of $("checks").children) b.setAttribute("aria-current", b.dataset.name === name);
+}
+
+async function open(name) {
+  const mine = ++request;
+  mark(name);
+  try {
+    if (window.samples) {
+      const { review, recording } = window.samples[name];
+      show(review, recording);
+      return;
+    }
+    const review = await getJson(`/api/projects/${encodeURIComponent(name)}`);
+    if (mine === request) show(review);
+  } catch (error) {
+    if (mine === request) showError(error.message);
+  }
+}
+
+function enableUpload() {
+$("open-upload").addEventListener("click", () => { $("upload-error").textContent = ""; $("upload").showModal(); });
+$("close-upload").addEventListener("click", () => $("upload").close());
+$("upload-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.target, button = form.querySelector("[type=submit]");
+  const mine = ++request;
+  button.disabled = true;
+  $("upload-error").textContent = "";
+  try {
+    const [baseline, current] = await Promise.all([form.baseline.files[0].text(), form.current.files[0].text()]);
+    const review = await getJson("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ baseline, current }) });
+    if (mine !== request) return;
+    $("upload").close();
+    form.reset();
+    mark(null);
+    show(review);
+    $("main").focus();
+  } catch (error) {
+    $("upload-error").textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+}
+
+(async () => {
+  try {
+    if (!window.samples) enableUpload();
+    const projects = window.samples ? Object.values(window.samples).map(({review}) => ({
+      name: review.name, gate: review.gate, verdict: review.report.verdict,
+    })) : await getJson("/api/projects");
+    $("checks").append(...projects.map((p) => {
+      const b = el("button", { type: "button", class: "check", onclick: () => open(p.name) },
+        el("span", {}, title(p.name)), el("span", { class: p.gate || "block" }, p.error ? "Error" : GATE_SHORT[p.gate] || p.gate),
+        el("small", {}, p.error ? "Could not be read" : sentence(p.verdict)));
+      b.dataset.name = p.name;
+      return b;
+    }));
+    if (projects.length) open((projects.find((p) => p.gate === "block") || projects[0]).name);
+    else {
+      $("checks").append(el("p", { class: "muted" }, "No evidence packs in this folder."));
+      $("main").replaceChildren(panel("Compare two test runs", el("p", {}, "Choose Check your files and add the JUnit reports from before and after your change.")));
+    }
+  } catch (error) { showError(error.message); }
+})();
+</script></body>
+</html>
+
