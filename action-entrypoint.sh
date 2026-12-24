@@ -12,6 +12,10 @@ cd "${GITHUB_WORKSPACE:-$PWD}"
 # Zero-config mode: two JUnit files in -> verdict + gate out. No evidence pack.
 # Triggered when both `baseline` and `current` inputs are provided.
 if [ -n "${INPUT_BASELINE:-}" ] && [ -n "${INPUT_CURRENT:-}" ]; then
+  if [ -n "${INPUT_POLICY_FILE:-}" ]; then
+    echo "AVERA Action error: policy_file needs project_path (full evidence pack); zero-config mode supports only policy." >&2
+    exit 2
+  fi
   CHECK_POLICY_ARG=""
   if [ -n "${INPUT_POLICY:-}" ]; then
     CHECK_POLICY_ARG="--policy ${INPUT_POLICY}"
@@ -39,6 +43,12 @@ if [ -n "${INPUT_POLICY:-}" ]; then
   POLICY_ARG="--policy ${INPUT_POLICY}"
 fi
 
+# Positional parameters keep a path with spaces as one argument.
+set --
+if [ -n "${INPUT_POLICY_FILE:-}" ]; then
+  set -- --policy-file "${INPUT_POLICY_FILE}"
+fi
+
 # shellcheck disable=SC2086
 exec python -m avera action-run \
   --project "${INPUT_PROJECT_PATH}" \
@@ -47,4 +57,4 @@ exec python -m avera action-run \
   --fail-on-regression "${INPUT_FAIL_ON_REGRESSION:-false}" \
   --fail-on-gate "${INPUT_FAIL_ON_GATE:-true}" \
   --expected-verdict "${INPUT_EXPECTED_VERDICT:-}" \
-  ${POLICY_ARG}
+  ${POLICY_ARG} "$@"

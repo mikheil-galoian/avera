@@ -30,6 +30,10 @@ inputs:
     description: 'Optional built-in gate policy for the gate_status output: general, automotive, aviation, medical, railway, space, ai_agent. Empty uses the default (general) policy.'
     required: false
     default: ''
+  policy_file:
+    description: 'Full evidence-pack mode only: path to a custom gate policy JSON file in the workspace. Takes precedence over `policy`.'
+    required: false
+    default: ''
   fail_on_release_blocking:
     description: 'Fail the workflow when AVERA classifies risk as release_blocking. Default true — recommended for safety-critical CI gates.'
     required: false

@@ -46,6 +46,22 @@ jobs:
           echo "integrity_root=${{ steps.avera.outputs.integrity_root }}"
           test -n "${{ steps.avera.outputs.integrity_root }}" || { echo "empty integrity_root"; exit 1; }
 
+      - name: Run local AVERA action with a custom policy file
+        id: custom
+        uses: ./
+        with:
+          project_path: fixtures/bms-successful-change
+          output_path: avera-reports-custom
+          policy_file: examples/automotive-require-named-checks.json
+          fail_on_gate: 'false'
+
+      - name: Assert the custom policy asks for review
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${{ steps.custom.outputs.gate_status }}" = "review"
+          grep -q '"release_recommendation": "manual_review_required"' avera-reports-custom/avera-decision.json
+
       - name: Upload action artifact set
         uses: actions/upload-artifact@v4
         with:
