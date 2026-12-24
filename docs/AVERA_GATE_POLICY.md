@@ -80,6 +80,20 @@ PYTHONPATH=src python3 -B -m avera gate --report <avera-report.json> \
   --policy-file examples/automotive-require-named-checks.json
 ```
 
+In the GitHub Action, with a full evidence pack:
+
+```yaml
+      - uses: mikheil-galoian/avera@main
+        with:
+          project_path: evidence/my-change
+          policy_file: policies/my-policy.json
+```
+
+`policy_file` takes precedence over `policy`. The file is read from the checked
+out workspace, so a pull request can change the policy it is judged by: protect
+it with code owners or branch rules. An unreadable or invalid file stops the run
+with exit code 2.
+
 ## Policy-as-data
 
 Policies are JSON files under `policies/` (JSON, not YAML, to keep AVERA

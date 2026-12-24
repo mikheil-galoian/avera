@@ -606,6 +606,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional built-in gate policy for the gate_status output.",
     )
     action_run.add_argument(
+        "--policy-file",
+        type=Path,
+        default=None,
+        help="Path to a custom gate policy JSON file. Takes precedence over --policy.",
+    )
+    action_run.add_argument(
         "--fail-on-release-blocking",
         default="true",
         help="Fail (non-zero exit) when risk is release_blocking. true/false.",
@@ -1260,6 +1266,7 @@ def run_action(
     *,
     memory: Path | None = None,
     policy_name: str | None = None,
+    policy_file: Path | None = None,
     fail_on_release_blocking: object = "true",
     fail_on_regression: object = "false",
     fail_on_gate: object = "true",
@@ -1275,7 +1282,15 @@ def run_action(
     emitted first so the CI step can surface them even on failure.
     """
     output = Path(output)
-    policy = load_builtin_policy(policy_name) if policy_name else DEFAULT_GATE_POLICY
+    policy = DEFAULT_GATE_POLICY
+    if policy_file is not None:
+        try:
+            policy = load_policy(policy_file)
+        except (OSError, ValueError) as exc:
+            print(f"AVERA Action: cannot use policy {policy_file}: {exc}", file=sys.stderr)
+            return 2
+    elif policy_name:
+        policy = load_builtin_policy(policy_name)
     refresh_code, paths = produce_canonical_artifacts(
         project, output, memory=memory, gate_policy=policy
     )
@@ -1311,6 +1326,7 @@ def run_action(
     _emit_action_outputs(outputs, github_output)
 
     print("AVERA Action")
+    print(f"Policy: {policy.policy_id}")
     for key, value in outputs.items():
         print(f"{key}: {value}")
 
@@ -1327,6 +1343,8 @@ def run_action(
             f"AVERA Action: gate status {gate_status!r} fails the build (fail_on_gate).",
             file=sys.stderr,
         )
+        for reason in gate_decision.reasons:
+            print(f"- {reason}", file=sys.stderr)
     if expected_verdict and verdict != expected_verdict:
         print(
             f"AVERA Action: expected verdict {expected_verdict!r} but got {verdict!r}",
@@ -1490,6 +1508,7 @@ def main() -> None:
                 args.output,
                 memory=args.memory,
                 policy_name=args.policy,
+                policy_file=args.policy_file,
                 fail_on_release_blocking=args.fail_on_release_blocking,
                 fail_on_regression=args.fail_on_regression,
                 fail_on_gate=args.fail_on_gate,

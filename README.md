@@ -187,7 +187,7 @@ Full working example (runs base + PR, then gates): [`examples/github-action-zero
           fail_on_release_blocking: 'true'
 ```
 
-**Inputs:** `project_path` (required), `output_path`, `policy`, `fail_on_release_blocking`, `fail_on_regression`, `expected_verdict`.
+**Inputs:** `project_path` (required), `output_path`, `policy`, `policy_file`, `fail_on_release_blocking`, `fail_on_regression`, `expected_verdict`.
 **Outputs:** `verdict`, `risk`, `confidence`, `gate_status`, `report_path`, `manifest_path`, `integrity_root`, `audit_log_path`.
 
 Examples: [`examples/github-action-usage.yml`](examples/github-action-usage.yml), [`examples/github-action-minimal.yml`](examples/github-action-minimal.yml).

@@ -19,6 +19,9 @@ Schema-breaking changes require a new `schema_version` string and a 90-day depre
   review when a requirement at that safety level or above names a check without a
   conclusive result. Off by default and in every built-in policy; example in
   `examples/automotive-require-named-checks.json`.
+- `avera action-run --policy-file` and the Action input `policy_file` apply a
+  custom gate policy in CI (full evidence-pack mode). The run prints the active
+  policy id and, when the gate fails the build, its reasons.
 
 ### Changed
 
