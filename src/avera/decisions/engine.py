@@ -52,7 +52,9 @@ def evaluate_decision(
             "level": "program_blocker",
             "notify": ["component_owner", "validation_lead", "release_manager"],
         }
-    elif verdict == "successful_change":
+    elif verdict == "successful_change" and gate_status in {None, "pass"}:
+        # Any other gate status (review, or one we do not recognise) falls through
+        # to manual assessment: the decision is never laxer than the gate.
         action = "allow"
         category = "release_candidate"
         priority = "normal"

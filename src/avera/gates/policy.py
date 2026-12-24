@@ -18,6 +18,8 @@ import math
 from dataclasses import dataclass, field
 from typing import Any
 
+from avera.classify.risk_levels import SAFETY_LEVEL_RANK, safety_rank
+
 # ---------------------------------------------------------------------------
 # Built-in default constants (kept for backward compatibility / direct import).
 # ---------------------------------------------------------------------------
@@ -44,6 +46,11 @@ REVIEW_VERDICTS = {
 }
 
 
+# Safety labels that explicitly mean "no safety requirement". Any other label
+# missing from SAFETY_LEVEL_RANK is unrecognised and fails towards review.
+NON_SAFETY_LEVELS = {"none", "qm"}
+
+
 # ---------------------------------------------------------------------------
 # Policy data model
 # ---------------------------------------------------------------------------
@@ -66,6 +73,9 @@ class GatePolicy:
     risk_rank: dict[str, int] = field(default_factory=lambda: dict(RISK_RANK))
     domain: str = "general"
     schema_version: str = "avera.gate_policy.v1"
+    # Opt-in: safety level from which a named check without a conclusive result
+    # sends the report to manual review. None disables the rule.
+    review_missing_checks_from: str | None = None
 
 
 # The built-in default reproduces AVERA's original hardcoded behaviour exactly.
@@ -160,6 +170,12 @@ def evaluate_gate(
             f"confidence_score {confidence_score:.2f} below minimum {effective_min_conf:.2f}"
         )
 
+    if status != "block" and active.review_missing_checks_from is not None:
+        missing_check_reasons = _missing_check_reasons(report, active.review_missing_checks_from)
+        if missing_check_reasons:
+            status = "review"
+            reasons.extend(missing_check_reasons)
+
     if not reasons:
         reasons.append("report satisfies gate policy")
 
@@ -181,6 +197,44 @@ def evaluate_gate(
             "policy_id": active.policy_id,
         },
     )
+
+
+def _missing_check_reasons(report: dict[str, Any], threshold: str) -> list[str]:
+    """Explain each missing named check at or above ``threshold``.
+
+    Fails towards review: a report without usable data, or a requirement whose
+    safety level is not recognised, is never treated as satisfied.
+    """
+
+    missing = report.get("missing_named_checks")
+    if not isinstance(missing, list) or not all(isinstance(item, dict) for item in missing):
+        return ["report carries no usable named-check data (missing_named_checks)"]
+
+    levels = {
+        requirement.get("id"): requirement.get("safety_level")
+        for requirement in report.get("affected_requirements") or []
+        if isinstance(requirement, dict)
+    }
+    reasons: list[str] = []
+    for item in missing:
+        requirement_id = item.get("requirement_id")
+        level = str(levels.get(requirement_id) or "").strip().lower()
+        if level in NON_SAFETY_LEVELS:
+            continue
+        if level in SAFETY_LEVEL_RANK:
+            if safety_rank(level) < safety_rank(threshold):
+                continue
+            label = f"safety level {level}"
+        else:
+            label = f"unrecognised safety level {level!r}"
+        current_status = item.get("current_status")
+        outcome = (
+            "no result in the current run"
+            if current_status is None
+            else f"no conclusive result (status {current_status})"
+        )
+        reasons.append(f"{requirement_id} ({label}) names check {item.get('check')}: {outcome}")
+    return reasons
 
 
 def _normalise_verdict(raw: Any) -> str:

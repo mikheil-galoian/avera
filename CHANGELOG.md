@@ -7,6 +7,36 @@ Schema-breaking changes require a new `schema_version` string and a 90-day depre
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- `avera analyze` reports `missing_named_checks`: checks a requirement names in
+  `next_checks` that have no conclusive result in the current run. Shown in the
+  JSON and Markdown reports and on the console. Verdict, risk, confidence and
+  gate are unchanged.
+- Opt-in gate policy field `review_missing_checks_from`: a report goes to manual
+  review when a requirement at that safety level or above names a check without a
+  conclusive result. Off by default and in every built-in policy; example in
+  `examples/automotive-require-named-checks.json`.
+
+### Changed
+
+- `recommended_next_checks` in `avera analyze` reports no longer lists named
+  checks that already passed, and splits comma-separated ids.
+- `avera action-run` and the API's `/evidence-pack` pass their gate result to the
+  decision artifact, so `gate_status` there is no longer `null`. The decision
+  file, and therefore `integrity_root`, differs from earlier runs on the same
+  input. `avera demo-refresh` is unchanged.
+
+### Fixed
+
+- The decision artifact could say `release_allowed` while the gate asked for
+  review. A successful change is now allowed only when the gate passes or was
+  not evaluated; any other gate status gives `manual_review_required`.
+
+---
+
 ## [0.2.0] — 2026-10-07
 
 ### Added

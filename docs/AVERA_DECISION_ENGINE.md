@@ -111,7 +111,9 @@ The gate converts evidence into a policy outcome such as pass, review, or block.
 
 The decision engine uses the gate as an execution policy signal and may refine
 the next action, but it should not bypass the gate in a way that removes safety
-or accountability.
+or accountability. A release is allowed only when the gate passes or was not
+evaluated; `review`, or a status the engine does not recognise, gives
+`manual_review_required`.
 
 ### Traceability Index
 

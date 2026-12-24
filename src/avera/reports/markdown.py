@@ -41,6 +41,9 @@ def render_markdown_report(assessment: Any) -> str:
     _section(lines, "Introduced Failures", _failures(_get(assessment, "introduced_failures", [])))
     _section(lines, "Preexisting Failures", _failures(_get(assessment, "preexisting_failures", [])))
     _section(lines, "Threshold Evidence", _thresholds(_get(assessment, "threshold_evidence", [])))
+    missing_checks = _get(assessment, "missing_named_checks")
+    if missing_checks is not None:
+        _section(lines, "Named Checks Without Results", _missing_checks(missing_checks))
     _section(lines, "Evidence Summary", _simple_items(_get(assessment, "evidence_summary", [])))
     _section(lines, "Rules Triggered", _simple_items(_get(assessment, "rules_triggered", [])))
     _section(lines, "Confidence Factors", _simple_items(_get(assessment, "confidence_factors", [])))
@@ -116,6 +119,19 @@ def _thresholds(thresholds: Any) -> list[str]:
             f"({'pass' if current_passed else 'fail' if current_passed is False else 'unknown'}), "
             f"threshold `{operator} {threshold}`."
         )
+    return items
+
+
+def _missing_checks(missing: Any) -> list[str]:
+    items: list[str] = []
+    for item in missing:
+        status = _get(item, "current_status")
+        outcome = (
+            "no result in the current run"
+            if status is None
+            else f"no conclusive result (status `{status}`)"
+        )
+        items.append(f"- `{_get(item, 'requirement_id')}` names check `{_get(item, 'check')}`: {outcome}.")
     return items
 
 

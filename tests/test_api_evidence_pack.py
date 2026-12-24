@@ -48,6 +48,15 @@ class TestEvidencePackHappyPath:
         assert r.status_code == 200
         assert r.json()["gate_policy_id"] == "aviation.v1"
 
+    def test_decision_artifact_records_the_same_gate_status(self, monkeypatch):
+        import avera_api.main as api
+
+        real, seen = api._read_json_file, []
+        monkeypatch.setattr(api, "_read_json_file", lambda path: seen.append(real(path)) or seen[-1])
+        body = client.post("/evidence-pack", json={"project": str(BMS), "policy": "automotive"}).json()
+        decision = next(p for p in seen if p.get("schema_version") == "avera.decision.v0.2")
+        assert decision["gate_status"] == body["gate_status"] == "block"
+
     def test_include_manifest_false_omits_body(self):
         r = client.post("/evidence-pack", json={"project": str(BMS), "include_manifest": False})
         assert r.status_code == 200

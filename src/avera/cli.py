@@ -10,10 +10,18 @@ from pathlib import Path
 
 from avera.adapters import adapt_junit_xml, adapt_log_csv, adapt_requirements_csv, adapt_simulation_csv
 from avera.adapters.requirements import write_adapted_requirements
-from avera.gates import evaluate_gate, list_builtin_policies, load_builtin_policy, load_policy
+from avera.gates import (
+    DEFAULT_GATE_POLICY,
+    GatePolicy,
+    evaluate_gate,
+    list_builtin_policies,
+    load_builtin_policy,
+    load_policy,
+)
 from avera.graph import build_evidence_graph
 from avera.classify.risk_classifier import classify_risk
 from avera.compare.baseline_comparator import compare_runs
+from avera.coverage.named_checks import attach_named_check_evidence
 from avera.contracts import validate_artifact, validate_bundle
 from avera.decisions import evaluate_decision
 from avera.evidence import (
@@ -658,6 +666,7 @@ def run_analyze(project: Path, out: Path, memory: Path | None = None) -> int:
 
     report_payload = assessment_to_dict(assessment)
     _attach_signal_summary(project, report_payload)
+    attach_named_check_evidence(report_payload, comparison)
 
     write_json_report(report_payload, json_path)
     write_markdown_report(report_payload, markdown_path)
@@ -688,6 +697,9 @@ def run_analyze(project: Path, out: Path, memory: Path | None = None) -> int:
     print(f"Risk: {assessment.risk}")
     print(f"Confidence: {assessment.confidence}")
     print(f"Confidence score: {assessment.confidence_score:.2f}")
+    missing_checks = sorted({item["check"] for item in report_payload["missing_named_checks"]})
+    if missing_checks:
+        print(f"No result for named checks: {', '.join(missing_checks)}")
     print(f"JSON report: {json_path}")
     print(f"Markdown report: {markdown_path}")
     print(f"Evidence graph: {graph_path}")
@@ -970,9 +982,12 @@ def run_decision(
     gate: Path | None,
     traceability: Path | None,
     out: Path,
+    gate_policy: GatePolicy | None = None,
 ) -> int:
     report_payload = json.loads(report.read_text(encoding="utf-8"))
     gate_payload = json.loads(gate.read_text(encoding="utf-8")) if gate else None
+    if gate_policy is not None:
+        gate_payload = {"status": evaluate_gate(report_payload, policy=gate_policy).status}
     traceability_payload = (
         json.loads(traceability.read_text(encoding="utf-8")) if traceability else None
     )
@@ -1131,6 +1146,7 @@ def run_demo_refresh(
     trend_out: Path,
     pack_out: Path,
     memory_limit: int,
+    gate_policy: GatePolicy | None = None,
 ) -> int:
     analyze_code = run_analyze(project, report_out, memory)
     if analyze_code != 0:
@@ -1144,7 +1160,12 @@ def run_demo_refresh(
     if traceability_code != 0:
         return traceability_code
 
-    decision_code = run_decision(report_path, None, traceability_out, decision_out)
+    if gate_policy is None:
+        decision_code = run_decision(report_path, None, traceability_out, decision_out)
+    else:
+        decision_code = run_decision(
+            report_path, None, traceability_out, decision_out, gate_policy=gate_policy
+        )
     if decision_code != 0:
         return decision_code
 
@@ -1209,12 +1230,14 @@ def produce_canonical_artifacts(
     *,
     memory: Path | None = None,
     memory_limit: int = 500,
+    gate_policy: GatePolicy | None = None,
 ) -> tuple[int, dict[str, Path]]:
     """Run the full evidence pipeline into ``output``; return (exit_code, paths).
 
     Single source of truth for the canonical artifact set, reused by the GitHub
     Action (`run_action`) and the REST API. No fail-on-* semantics here — the
-    caller decides how to interpret the produced report.
+    caller decides how to interpret the produced report. Pass the ``gate_policy``
+    the caller gates with, so the decision artifact records the same gate status.
     """
     paths = canonical_artifact_paths(output, memory)
     code = run_demo_refresh(
@@ -1226,6 +1249,7 @@ def produce_canonical_artifacts(
         paths["trend"],
         paths["workspace_pack"],
         memory_limit,
+        gate_policy=gate_policy,
     )
     return code, paths
 
@@ -1251,7 +1275,10 @@ def run_action(
     emitted first so the CI step can surface them even on failure.
     """
     output = Path(output)
-    refresh_code, paths = produce_canonical_artifacts(project, output, memory=memory)
+    policy = load_builtin_policy(policy_name) if policy_name else DEFAULT_GATE_POLICY
+    refresh_code, paths = produce_canonical_artifacts(
+        project, output, memory=memory, gate_policy=policy
+    )
     report_path = paths["report"]
     manifest_path = paths["manifest"]
     audit_log_path = paths["audit_log"]
@@ -1267,7 +1294,6 @@ def run_action(
     confidence = str(report.get("confidence") or "")
     integrity_root = str(manifest.get("integrity_root") or "")
 
-    policy = load_builtin_policy(policy_name) if policy_name else None
     gate_decision = evaluate_gate(report, policy=policy)
     gate_status = gate_decision.status
 

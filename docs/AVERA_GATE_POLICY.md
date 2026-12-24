@@ -54,6 +54,32 @@ Default minimum confidence score:
 
 Reports below that score require review unless they already block.
 
+## Named checks without results (opt-in)
+
+A requirement can name the checks that verify it (`next_checks`). By default the
+gate does not look at them. A policy can require their results:
+
+```json
+"review_missing_checks_from": "high"
+```
+
+A report that would otherwise pass then goes to `review` when an affected
+requirement at that safety level or above names a check with no conclusive
+result. The level is any label AVERA ranks (`high`, `asil-c`, `dal-b`, `sil3`,
+`class-c`, ...). Requirements labelled `none` or `qm` are ignored.
+
+The rule fails towards review: an unrecognised or missing safety level, or a
+report without `missing_named_checks` (for example one generated before that
+field existed), also needs review.
+
+No built-in policy enables it. Complete example, equal to `automotive` plus this
+rule: `examples/automotive-require-named-checks.json`.
+
+```bash
+PYTHONPATH=src python3 -B -m avera gate --report <avera-report.json> \
+  --policy-file examples/automotive-require-named-checks.json
+```
+
 ## Policy-as-data
 
 Policies are JSON files under `policies/` (JSON, not YAML, to keep AVERA
@@ -71,8 +97,8 @@ Built-in policies:
 | `ai_agent_policy.json` | high | 0.40 | Permissive iteration tier; regressions still block |
 
 Each file declares `schema_version`, `policy_id`, `domain`, `max_allowed_risk`,
-`min_confidence_score`, `blocking_verdicts`, `review_verdicts`, and an optional
-`risk_rank`.
+`min_confidence_score`, `blocking_verdicts`, `review_verdicts`, and optional
+`risk_rank` and `review_missing_checks_from`.
 
 The built-in `DEFAULT_GATE_POLICY` reproduces AVERA's original behaviour exactly,
 so existing callers and tests are unaffected. The **same report can produce
