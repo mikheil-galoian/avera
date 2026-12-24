@@ -243,7 +243,7 @@ def evidence_pack(request: EvidencePackRequest) -> dict[str, Any]:
     HTTP 500 on a pipeline error.
     """
     from avera.cli import produce_canonical_artifacts
-    from avera.gates import evaluate_gate, load_builtin_policy
+    from avera.gates import DEFAULT_GATE_POLICY, evaluate_gate, load_builtin_policy
     from avera.gates.policy_loader import PolicyError
 
     project = _safe_path(request.project, kind="project")
@@ -263,7 +263,7 @@ def evidence_pack(request: EvidencePackRequest) -> dict[str, Any]:
             detail=f"Missing required workspace files: {missing}",
         )
 
-    policy = None
+    policy = DEFAULT_GATE_POLICY
     if request.policy:
         try:
             policy = load_builtin_policy(request.policy)
@@ -280,7 +280,7 @@ def evidence_pack(request: EvidencePackRequest) -> dict[str, Any]:
         output_dir = Path(tmp_dir.name)
 
     try:
-        code, paths = produce_canonical_artifacts(project, output_dir)
+        code, paths = produce_canonical_artifacts(project, output_dir, gate_policy=policy)
         if code != 0:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

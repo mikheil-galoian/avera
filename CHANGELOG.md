@@ -24,6 +24,16 @@ Schema-breaking changes require a new `schema_version` string and a 90-day depre
 
 - `recommended_next_checks` in `avera analyze` reports no longer lists named
   checks that already passed, and splits comma-separated ids.
+- `avera action-run` and the API's `/evidence-pack` pass their gate result to the
+  decision artifact, so `gate_status` there is no longer `null`. The decision
+  file, and therefore `integrity_root`, differs from earlier runs on the same
+  input. `avera demo-refresh` is unchanged.
+
+### Fixed
+
+- The decision artifact could say `release_allowed` while the gate asked for
+  review. A successful change is now allowed only when the gate passes or was
+  not evaluated; any other gate status gives `manual_review_required`.
 
 ---
 
