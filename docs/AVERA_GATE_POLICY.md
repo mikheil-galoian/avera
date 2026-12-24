@@ -83,7 +83,7 @@ PYTHONPATH=src python3 -B -m avera gate --report <avera-report.json> \
 In the GitHub Action, with a full evidence pack:
 
 ```yaml
-      - uses: mikheil-galoian/avera@main
+      - uses: mikheil-galoian/avera@v0.3.0
         with:
           project_path: evidence/my-change
           policy_file: policies/my-policy.json
