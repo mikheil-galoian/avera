@@ -34,6 +34,14 @@ Optional top-level fields:
 - `signal_trace_points`
 - `signal_summary`
 - `evidence_graph_path`
+- `missing_named_checks` — written by `avera analyze`: checks named by an affected
+  requirement (`next_checks`) that have no conclusive result in the current run.
+  Each item has `requirement_id`, `check` and `current_status` (`null` when the
+  check is absent). Report-only: it does not change the verdict, risk,
+  confidence or gate. Ids are matched exactly.
+
+`recommended_next_checks` in the same report omits named checks that already
+passed in the current run.
 
 ## Markdown Report v0
 
@@ -46,6 +54,7 @@ Required sections:
 - Introduced Failures
 - Preexisting Failures
 - Threshold Evidence
+- Named Checks Without Results (when `missing_named_checks` is present)
 - Evidence Summary
 - Rules Triggered
 - Confidence Factors

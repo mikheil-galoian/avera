@@ -7,6 +7,22 @@ Schema-breaking changes require a new `schema_version` string and a 90-day depre
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- `avera analyze` reports `missing_named_checks`: checks a requirement names in
+  `next_checks` that have no conclusive result in the current run. Shown in the
+  JSON and Markdown reports and on the console. Verdict, risk, confidence and
+  gate are unchanged.
+
+### Changed
+
+- `recommended_next_checks` in `avera analyze` reports no longer lists named
+  checks that already passed, and splits comma-separated ids.
+
+---
+
 ## [0.2.0] — 2026-10-07
 
 ### Added

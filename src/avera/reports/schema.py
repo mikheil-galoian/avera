@@ -51,6 +51,18 @@ ASSESSMENT_SCHEMA: dict[str, Any] = {
         },
         "evidence_summary": {"type": "array", "items": {"type": "string"}},
         "recommended_next_checks": {"type": "array", "items": {"type": "string"}},
+        "missing_named_checks": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["requirement_id", "check", "current_status"],
+                "properties": {
+                    "requirement_id": {"type": ["string", "null"]},
+                    "check": {"type": "string"},
+                    "current_status": {"type": ["string", "null"]},
+                },
+            },
+        },
         "comparison_summary": {
             "type": "object",
             "additionalProperties": {"type": "integer"},

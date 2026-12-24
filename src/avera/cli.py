@@ -14,6 +14,7 @@ from avera.gates import evaluate_gate, list_builtin_policies, load_builtin_polic
 from avera.graph import build_evidence_graph
 from avera.classify.risk_classifier import classify_risk
 from avera.compare.baseline_comparator import compare_runs
+from avera.coverage.named_checks import attach_named_check_evidence
 from avera.contracts import validate_artifact, validate_bundle
 from avera.decisions import evaluate_decision
 from avera.evidence import (
@@ -658,6 +659,7 @@ def run_analyze(project: Path, out: Path, memory: Path | None = None) -> int:
 
     report_payload = assessment_to_dict(assessment)
     _attach_signal_summary(project, report_payload)
+    attach_named_check_evidence(report_payload, comparison)
 
     write_json_report(report_payload, json_path)
     write_markdown_report(report_payload, markdown_path)
@@ -688,6 +690,9 @@ def run_analyze(project: Path, out: Path, memory: Path | None = None) -> int:
     print(f"Risk: {assessment.risk}")
     print(f"Confidence: {assessment.confidence}")
     print(f"Confidence score: {assessment.confidence_score:.2f}")
+    missing_checks = sorted({item["check"] for item in report_payload["missing_named_checks"]})
+    if missing_checks:
+        print(f"No result for named checks: {', '.join(missing_checks)}")
     print(f"JSON report: {json_path}")
     print(f"Markdown report: {markdown_path}")
     print(f"Evidence graph: {graph_path}")
