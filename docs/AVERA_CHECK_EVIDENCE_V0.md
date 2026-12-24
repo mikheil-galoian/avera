@@ -16,6 +16,9 @@ Frozen example, produced by the tool from the inputs next to it:
 (`baseline.xml`, `current.xml`, `envelope.json`). A test rebuilds it byte-for-byte,
 so it cannot drift silently.
 
+The example stays frozen as produced by 0.2.0. A newer AVERA writes its own
+`tool.version`, so its `digest` differs for the same inputs; the other fields match.
+
 ```bash
 avera check --baseline examples/check-evidence-v0/baseline.xml \
             --current  examples/check-evidence-v0/current.xml --json | jq .evidence
