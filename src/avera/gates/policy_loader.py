@@ -15,10 +15,13 @@ A policy file looks like::
       "min_confidence_score": 0.7,
       "blocking_verdicts": ["confirmed_regression", "worsened_preexisting_failure"],
       "review_verdicts": ["environment_failure", "insufficient_evidence", ...],
-      "risk_rank": {"unknown": 0, "low": 1, ...}   // optional
+      "risk_rank": {"unknown": 0, "low": 1, ...},  // optional
+      "review_missing_checks_from": "high"         // optional
     }
 
 ``risk_rank`` is optional; when omitted the built-in ranking is used.
+``review_missing_checks_from`` is optional; when omitted, named checks without a
+result do not affect the gate.
 """
 
 from __future__ import annotations
@@ -27,6 +30,8 @@ import json
 import math
 import os
 from pathlib import Path
+
+from avera.classify.risk_levels import SAFETY_LEVEL_RANK
 
 from .policy import RISK_RANK, GatePolicy
 
@@ -122,6 +127,16 @@ def policy_from_dict(data: dict) -> GatePolicy:
             f"(known levels: {', '.join(sorted(effective_rank))})"
         )
 
+    # A misspelt level would otherwise rank 0 and silently change the rule's scope.
+    missing_from = data.get("review_missing_checks_from")
+    if missing_from is not None:
+        level = missing_from.strip().lower() if isinstance(missing_from, str) else None
+        if level not in SAFETY_LEVEL_RANK:
+            raise PolicyError(
+                f"review_missing_checks_from must be a known safety level, got {missing_from!r}"
+            )
+        missing_from = level
+
     return GatePolicy(
         policy_id=policy_id,
         max_allowed_risk=max_risk,
@@ -131,6 +146,7 @@ def policy_from_dict(data: dict) -> GatePolicy:
         risk_rank=effective_rank,
         domain=str(data.get("domain", "general")),
         schema_version=str(data.get("schema_version", SCHEMA_VERSION)),
+        review_missing_checks_from=missing_from,
     )
 
 

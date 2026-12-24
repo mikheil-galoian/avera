@@ -1,0 +1,19 @@
+{
+  "schema_version": "avera.gate_policy.v1",
+  "policy_id": "automotive.require-named-checks.example",
+  "domain": "automotive",
+  "description": "Example: the built-in automotive gate plus manual review when a requirement at safety level 'high' or above names a check that has no conclusive result.",
+  "max_allowed_risk": "low",
+  "min_confidence_score": 0.7,
+  "blocking_verdicts": [
+    "confirmed_regression",
+    "worsened_preexisting_failure",
+    "possible_regression"
+  ],
+  "review_verdicts": [
+    "environment_failure",
+    "insufficient_evidence",
+    "requirements_coverage_gap"
+  ],
+  "review_missing_checks_from": "high"
+}

@@ -15,6 +15,10 @@ Schema-breaking changes require a new `schema_version` string and a 90-day depre
   `next_checks` that have no conclusive result in the current run. Shown in the
   JSON and Markdown reports and on the console. Verdict, risk, confidence and
   gate are unchanged.
+- Opt-in gate policy field `review_missing_checks_from`: a report goes to manual
+  review when a requirement at that safety level or above names a check without a
+  conclusive result. Off by default and in every built-in policy; example in
+  `examples/automotive-require-named-checks.json`.
 
 ### Changed
 
