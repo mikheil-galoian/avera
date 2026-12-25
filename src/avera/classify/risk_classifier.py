@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..compare.baseline_comparator import status_severity
+from ..compare.baseline_comparator import PASS_STATUSES, status_severity
 from . import confidence as confidence_levels
 from . import risk_levels, verdicts
 from .evidence import (
@@ -101,6 +101,7 @@ def classify_risk(
         affected_files=affected_files,
         env_signals=env_signals,
         worsened_metric_deltas=worsened_metric_deltas,
+        tests=tests,
     )
     rules_triggered = _rules_triggered(
         verdict,
@@ -149,6 +150,21 @@ def classify_risk(
     )
 
 
+def vanished_passing_tests(tests: list[Any]) -> list[str]:
+    """Ids of tests that passed in the baseline and are absent from the current run."""
+
+    return [
+        str(_get(item, "test_id", default=_get(item, "id", default="unknown-test")))
+        for item in tests
+        if _get(item, "classification") == "missing_current"
+        and str(_get(item, "baseline_status", default="")).strip().lower() in PASS_STATUSES
+    ]
+
+
+def _has_no_current_results(tests: list[Any]) -> bool:
+    return all(_get(item, "classification") == "missing_current" for item in tests)
+
+
 def _rules_triggered(
     verdict: str,
     introduced: list[Any],
@@ -185,6 +201,10 @@ def _rules_triggered(
         rules.append("signal_missing_baseline_present")
     if any(_get(item, "classification") == "changed_status" for item in tests):
         rules.append("signal_unrecognized_or_inconclusive_status")
+    if vanished_passing_tests(tests):
+        rules.append("signal_vanished_passing_test")
+    if _has_no_current_results(tests):
+        rules.append("signal_empty_current_run")
     if has_introduced_threshold_failure(threshold_evidence):
         rules.append("signal_baseline_pass_current_threshold_fail")
     if env_signals:
@@ -313,7 +333,14 @@ def _verdict(
         return verdicts.WORSENED_PREEXISTING_FAILURE
     if missing_baseline_failures:
         return verdicts.INSUFFICIENT_EVIDENCE
-    if inconclusive_tests or incomplete_thresholds:
+    # Absence is not a pass: a test that used to pass and is gone, or a run with no
+    # results at all, proves nothing about the change.
+    if (
+        inconclusive_tests
+        or incomplete_thresholds
+        or vanished_passing_tests(tests)
+        or _has_no_current_results(tests)
+    ):
         return verdicts.INSUFFICIENT_EVIDENCE
     if current_failures:
         if coverage_gap:
@@ -511,8 +538,19 @@ def _summary(
     affected_files: list[str],
     env_signals: list[dict[str, str]],
     worsened_metric_deltas: list[Any],
+    tests: list[Any],
 ) -> list[str]:
     lines = [f"Verdict is {verdict.replace('_', ' ')}."]
+    if _has_no_current_results(tests):
+        lines.append("The current run has no test results.")
+    vanished = vanished_passing_tests(tests)
+    if vanished:
+        shown = ", ".join(vanished[:10])
+        rest = f" and {len(vanished) - 10} more" if len(vanished) > 10 else ""
+        lines.append(
+            f"{len(vanished)} test(s) passed in the baseline but are missing from "
+            f"the current run: {shown}{rest}."
+        )
     for item in introduced:
         lines.append(f"{_get(item, 'test_id', default='unknown-test')} failed only in the current run.")
     for item in preexisting:

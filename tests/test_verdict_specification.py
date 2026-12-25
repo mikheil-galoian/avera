@@ -68,7 +68,7 @@ def _te(baseline_passed, current_passed):
 
 
 def _build(knobs):
-    intro, pre, miss, env, ithresh, extra_curfail, incomplete, inconclusive, worsen, unchanged, covgap = knobs
+    intro, pre, miss, env, ithresh, extra_curfail, incomplete, inconclusive, worsen, unchanged, covgap, vanished = knobs
 
     introduced = [{"test_id": "ti", "component": "c"}] if intro else []
     preexisting = [{"test_id": "tp", "component": "c"}] if pre else []
@@ -95,6 +95,8 @@ def _build(knobs):
         tests.append({"id": "tc", "classification": "changed_status"})
     if unchanged:
         tests.append({"id": "tu", "classification": "unchanged_pass"})
+    if vanished:
+        tests.append({"id": "tv", "classification": "missing_current", "baseline_status": "passed"})
 
     worsened = [{"metric": "latency", "baseline": 100, "current": 200}] if worsen else []
     return introduced, preexisting, missing_baseline, tests, te, env_signals, worsened, covgap
@@ -113,14 +115,21 @@ def _derive(introduced, preexisting, missing_baseline, tests, te, env_signals, w
         ithresh=bool(introduced_threshold_failures(te)),
         curfail=bool(current_threshold_failures(te)),
         incomplete=any(i.current_passed is None or i.baseline_passed is None for i in te),
-        inconclusive=any(t.get("classification") in {"changed_status", "insufficient_evidence"} for t in tests),
+        inconclusive=(
+            any(t.get("classification") in {"changed_status", "insufficient_evidence"} for t in tests)
+            or any(
+                t.get("classification") == "missing_current" and t.get("baseline_status") == "passed"
+                for t in tests
+            )
+            or all(t.get("classification") == "missing_current" for t in tests)
+        ),
         worsen=has_material_worsening(worsened),
         unchanged_with_thresh=any(t.get("classification") == "unchanged_pass" for t in tests) and bool(te),
         covgap=covgap,
     )
 
 
-_KNOBS = list(itertools.product((0, 1), repeat=11))
+_KNOBS = list(itertools.product((0, 1), repeat=12))
 
 
 @pytest.mark.parametrize("knobs", _KNOBS)
@@ -141,6 +150,15 @@ def test_safety_invariant_no_masked_regression():
             continue  # only allowed escape: the env signal explains everything
         if derived.intro:
             assert not is_pass_like(real), f"introduced regression masked as {real} for {knobs}"
+
+
+def test_safety_invariant_no_vanished_pass_hidden():
+    """A test that passed in the baseline and is gone never yields a pass-like verdict."""
+    for knobs in _KNOBS:
+        args = _build(knobs)
+        if any(t["classification"] == "missing_current" for t in args[3]):
+            real = _verdict(args[0], args[1], args[2], args[3], args[4], args[5], args[6], [], args[7])
+            assert not is_pass_like(real), f"vanished test masked as {real} for {knobs}"
 
 
 def test_determinism():
