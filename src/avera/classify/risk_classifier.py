@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -150,15 +152,56 @@ def classify_risk(
     )
 
 
+# ``name[case]`` as pytest writes it. A name with spaces before the bracket is free
+# text (Jest, for example), where the brackets do not mark a case.
+_PARAMETRIZED_ID = re.compile(r"([^\s\[]+)\[.*\]", re.DOTALL)
+
+
+def _test_name(test_id: str) -> str:
+    match = _PARAMETRIZED_ID.fullmatch(test_id)
+    return match.group(1) if match else test_id
+
+
+def _missing_passes(tests: list[Any]) -> tuple[list[str], list[str]]:
+    """Split absent passing ids into vanished ids and tests whose cases changed.
+
+    A parametrized test whose cases were renamed is still there. It counts as such
+    only while at least as many of its cases pass as before.
+    """
+
+    before: Counter[str] = Counter()
+    after: Counter[str] = Counter()
+    absent: list[str] = []
+    for item in tests:
+        test_id = str(_get(item, "test_id", default=_get(item, "id", default="unknown-test")))
+        name = _test_name(test_id)
+        classification = _get(item, "classification")
+        if _is_pass(_get(item, "baseline_status")):
+            before[name] += 1
+            if classification == "missing_current":
+                absent.append(test_id)
+        if _is_pass(_get(item, "current_status")):
+            after[name] += 1
+
+    changed = {_test_name(test_id) for test_id in absent}
+    changed = {name for name in changed if after[name] >= before[name]}
+    return [t for t in absent if _test_name(t) not in changed], sorted(changed)
+
+
 def vanished_passing_tests(tests: list[Any]) -> list[str]:
     """Ids of tests that passed in the baseline and are absent from the current run."""
 
-    return [
-        str(_get(item, "test_id", default=_get(item, "id", default="unknown-test")))
-        for item in tests
-        if _get(item, "classification") == "missing_current"
-        and str(_get(item, "baseline_status", default="")).strip().lower() in PASS_STATUSES
-    ]
+    return _missing_passes(tests)[0]
+
+
+def tests_with_changed_parameters(tests: list[Any]) -> list[str]:
+    """Parametrized tests whose cases changed while no fewer of them pass."""
+
+    return _missing_passes(tests)[1]
+
+
+def _is_pass(status: Any) -> bool:
+    return str(status or "").strip().lower() in PASS_STATUSES
 
 
 def _has_no_current_results(tests: list[Any]) -> bool:
@@ -211,6 +254,8 @@ def _rules_triggered(
         rules.append("signal_unrecognized_or_inconclusive_status")
     if vanished_passing_tests(tests):
         rules.append("signal_vanished_passing_test")
+    if tests_with_changed_parameters(tests):
+        rules.append("signal_parameters_changed")
     if _has_no_current_results(tests):
         rules.append("signal_empty_current_run")
     elif verdict == verdicts.INSUFFICIENT_EVIDENCE and _has_no_pass(tests):
@@ -566,6 +611,14 @@ def _summary(
         lines.append(
             f"{len(vanished)} test(s) passed in the baseline but are missing from "
             f"the current run: {shown}{rest}."
+        )
+    reparametrized = tests_with_changed_parameters(tests)
+    if reparametrized:
+        shown = ", ".join(reparametrized[:10])
+        rest = f" and {len(reparametrized) - 10} more" if len(reparametrized) > 10 else ""
+        lines.append(
+            f"{len(reparametrized)} parametrized test(s) changed their cases, with no "
+            f"fewer passing than before: {shown}{rest}."
         )
     for item in introduced:
         lines.append(f"{_get(item, 'test_id', default='unknown-test')} failed only in the current run.")
