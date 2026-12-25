@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Iterable
 
+from ..compare.baseline_comparator import PASS_STATUSES
+
 BASELINE_CURRENT_COMPARISON = "baseline_current_comparison"
 THRESHOLD_EVALUATION = "threshold_evaluation"
 REQUIREMENT_MAPPING = "requirement_mapping"
@@ -131,6 +133,12 @@ def environment_failure_reason(item: Any) -> str | None:
             return reason
 
     haystack = " ".join(_evidence_texts(item)).lower()
+    # A test's own name is not evidence: `test_timeout_setter` failing an assertion
+    # is a failure, not a timeout.
+    test_id = str(_get(item, "test_id", default=_get(item, "id", default="")) or "").lower()
+    for name in (test_id, test_id.split("[")[0].rsplit(".", 1)[-1]):
+        if name:
+            haystack = haystack.replace(name, " ")
     for reason, patterns in ENVIRONMENT_EVIDENCE_PATTERNS.items():
         if any(pattern in haystack for pattern in patterns):
             return reason
@@ -148,6 +156,10 @@ def environment_failure_signals(items: Iterable[Any]) -> list[dict[str, str]]:
 
     signals: list[dict[str, str]] = []
     for item in items:
+        # Only a test that did not pass can be explained by the environment.
+        status = str(_get(item, "current_status", default=_get(item, "status")) or "").strip().lower()
+        if status in PASS_STATUSES or _get(item, "classification") == "unchanged_skip":
+            continue
         reason = environment_failure_reason(item)
         if not reason:
             continue

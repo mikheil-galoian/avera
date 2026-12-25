@@ -40,7 +40,7 @@ from avera.classify.verdict_spec import (
 
 _FIELDS = (
     "intro", "pre", "miss", "env_covers", "ithresh", "curfail",
-    "incomplete", "inconclusive", "worsen", "unchanged_with_thresh", "covgap",
+    "incomplete", "inconclusive", "worsen", "unchanged_with_thresh", "covgap", "no_pass",
 )
 
 
@@ -68,7 +68,7 @@ def _te(baseline_passed, current_passed):
 
 
 def _build(knobs):
-    intro, pre, miss, env, ithresh, extra_curfail, incomplete, inconclusive, worsen, unchanged, covgap, vanished = knobs
+    intro, pre, miss, env, ithresh, extra_curfail, incomplete, inconclusive, worsen, unchanged, covgap, vanished, new_pass = knobs
 
     introduced = [{"test_id": "ti", "component": "c"}] if intro else []
     preexisting = [{"test_id": "tp", "component": "c"}] if pre else []
@@ -95,6 +95,8 @@ def _build(knobs):
         tests.append({"id": "tc", "classification": "changed_status"})
     if unchanged:
         tests.append({"id": "tu", "classification": "unchanged_pass"})
+    if new_pass:
+        tests.append({"id": "tn", "classification": "missing_baseline", "current_status": "passed"})
     if vanished:
         tests.append({"id": "tv", "classification": "missing_current", "baseline_status": "passed"})
 
@@ -126,10 +128,13 @@ def _derive(introduced, preexisting, missing_baseline, tests, te, env_signals, w
         worsen=has_material_worsening(worsened),
         unchanged_with_thresh=any(t.get("classification") == "unchanged_pass" for t in tests) and bool(te),
         covgap=covgap,
+        no_pass=not any(
+            t.get("classification") == "unchanged_pass" or t.get("current_status") == "passed" for t in tests
+        ),
     )
 
 
-_KNOBS = list(itertools.product((0, 1), repeat=12))
+_KNOBS = list(itertools.product((0, 1), repeat=13))
 
 
 @pytest.mark.parametrize("knobs", _KNOBS)
@@ -159,6 +164,15 @@ def test_safety_invariant_no_vanished_pass_hidden():
         if any(t["classification"] == "missing_current" for t in args[3]):
             real = _verdict(args[0], args[1], args[2], args[3], args[4], args[5], args[6], [], args[7])
             assert not is_pass_like(real), f"vanished test masked as {real} for {knobs}"
+
+
+def test_safety_invariant_no_pass_without_a_passing_test():
+    """A run in which nothing passed never yields a pass-like verdict."""
+    for knobs in _KNOBS:
+        args = _build(knobs)
+        if _derive(*args).no_pass:
+            real = _verdict(args[0], args[1], args[2], args[3], args[4], args[5], args[6], [], args[7])
+            assert not is_pass_like(real), f"run without a pass reported as {real} for {knobs}"
 
 
 def test_determinism():

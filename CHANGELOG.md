@@ -9,6 +9,21 @@ Schema-breaking changes require a new `schema_version` string and a 90-day depre
 
 ## [Unreleased]
 
+### Fixed
+
+Found by running AVERA on 240 consecutive changes of six open-source Python
+projects, where the `general` gate stopped 199 of 236 healthy changes.
+
+- A test skipped in both runs (`skipped`, `xfail`, `deselected`) no longer counts
+  as inconclusive evidence. A newly skipped test still goes to review, and so do
+  `not_run`, `pending` and `inconclusive`.
+- A passing test whose name or output mentions a timeout, or another environment
+  pattern, is no longer an `environment_failure`. A test's own name is not
+  evidence, so a real failure of `test_timeout_x` is a `confirmed_regression`.
+- A run in which no test passed, before and after the change, was reported as
+  `expected_change` and passed the `general` gate. It is now
+  `insufficient_evidence` (review).
+
 ---
 
 ## [0.3.0] — 2026-12-25

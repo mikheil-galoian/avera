@@ -29,6 +29,11 @@ SKIP_STATUSES = {
     "inconclusive", "unknown", "indeterminate", "undetermined",
 }
 
+# The subset of SKIP_STATUSES that means "deliberately not run". The same such
+# status in both runs is no change; `not_run`, `inconclusive` and the like stay
+# inconclusive even when they repeat.
+DELIBERATE_SKIP_STATUSES = {"skip", "skipped", "xfail", "xfailed", "deselected"}
+
 
 def status_severity(status: Any) -> int:
     """Canonical worst-status-wins severity, fail-closed.
@@ -233,6 +238,8 @@ def _classify_status(baseline_status: str | None, current_status: str | None) ->
         return "preexisting_failure" if baseline_failed else "introduced_failure"
     if current_passed:
         return "resolved_failure" if baseline_failed else "unchanged_pass"
+    if {baseline_status, current_status} <= DELIBERATE_SKIP_STATUSES:
+        return "unchanged_skip"
     return "changed_status"
 
 
