@@ -38,6 +38,11 @@ def _file(path: Path, *entries) -> Path:
     return path
 
 
+@pytest.fixture(autouse=True)
+def _no_key(monkeypatch):
+    monkeypatch.delenv("AVERA_WAIVER_KEY", raising=False)
+
+
 @pytest.fixture
 def runs(tmp_path):
     return (
@@ -244,6 +249,16 @@ class TestEntrypoint:
     def test_passes_the_file_to_the_check(self, tmp_path):
         args = self._run(tmp_path, baseline="a.xml", current="b.xml", waivers="my w.json").stdout.splitlines()
         assert args[args.index("--waivers") + 1] == "my w.json"
+
+    @pytest.mark.parametrize(("value", "expected"), [("true", True), ("false", False), ("", False)])
+    def test_passes_the_signature_requirement(self, tmp_path, value, expected):
+        args = self._run(tmp_path, baseline="a.xml", current="b.xml", require_signed_waivers=value).stdout
+        assert ("--require-signed-waivers" in args.splitlines()) is expected
+
+    def test_rejects_an_unclear_signature_requirement(self, tmp_path):
+        result = self._run(tmp_path, baseline="a.xml", current="b.xml", require_signed_waivers="ture")
+        assert result.returncode == 2
+        assert result.stdout == ""
 
     def test_omits_the_option_when_the_input_is_empty(self, tmp_path):
         result = self._run(tmp_path, baseline="a.xml", current="b.xml", policy="space", waivers="")

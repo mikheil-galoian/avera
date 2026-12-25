@@ -6,7 +6,6 @@ import argparse
 import json
 import os
 import sys
-from dataclasses import asdict
 from pathlib import Path
 
 from avera.adapters import adapt_junit_xml, adapt_log_csv, adapt_requirements_csv, adapt_simulation_csv
@@ -59,7 +58,15 @@ from avera.signals import load_signal_trace, summarize_signal_trace
 from avera.traceability import build_traceability_index
 from avera.trends import build_trend_index
 from avera.validation import validate_report, validate_workspace
-from avera.waivers import DEFAULT_FILE, Waiver, WaiverError, load_waivers, write_waivers
+from avera.waivers import (
+    DEFAULT_FILE,
+    KEY_ENV,
+    Waiver,
+    WaiverError,
+    load_waivers,
+    signing_key,
+    write_waivers,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -137,6 +144,23 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help=f"JSON file that confirms tests removed on purpose (usually {DEFAULT_FILE}).",
+    )
+    check.add_argument(
+        "--require-signed-waivers",
+        action="store_true",
+        help=f"Ignore waivers without a valid signature. Implied when {KEY_ENV} is set.",
+    )
+
+    sign = subparsers.add_parser(
+        "sign-waivers",
+        help=f"Sign entries of a waivers file with the key in {KEY_ENV}.",
+    )
+    sign.add_argument("--file", type=Path, default=Path(DEFAULT_FILE), help=f"Default: {DEFAULT_FILE}.")
+    sign.add_argument(
+        "--test",
+        action="append",
+        required=True,
+        help="Test whose entry to sign. Repeat for several; there is no way to sign everything at once.",
     )
 
     waivers = subparsers.add_parser(
@@ -764,6 +788,7 @@ def run_check(
     github_output: Path | None = None,
     report_only: bool = False,
     waivers: Path | None = None,
+    require_signed_waivers: bool = False,
 ) -> int:
     """Zero-config gate: two JUnit files in, a pass/review/block decision out.
 
@@ -780,16 +805,25 @@ def run_check(
 
     ``waivers`` names a file that confirms tests removed on purpose (see
     ``avera.waivers``). An unusable file stops the check with exit code 2, also in
-    advisory mode: it is a configuration error, not a verdict.
+    advisory mode: it is a configuration error, not a verdict. With
+    ``require_signed_waivers``, or when a key is set, an entry without a valid
+    signature has no effect.
     """
     from avera.core import assessment_to_public_report
 
     try:
         entries = load_waivers(waivers) if waivers is not None else []
+        key = signing_key() if waivers is not None else None
     except WaiverError as exc:
         print(f"AVERA Check: cannot use waivers {waivers}: {exc}", file=sys.stderr)
         return 2
-    waived = {entry.test for entry in entries if entry.complete}
+    signatures_required = require_signed_waivers or key is not None
+    unverified = [
+        entry.test
+        for entry in entries
+        if entry.complete and signatures_required and (key is None or not entry.verified(key))
+    ]
+    waived = {entry.test for entry in entries if entry.complete} - set(unverified)
 
     base = adapt_junit_xml(baseline, run_id="baseline", stage="baseline")
     curr = adapt_junit_xml(current, run_id="current", stage="current")
@@ -806,7 +840,7 @@ def run_check(
     used = set(waived_removed_tests(comparison.tests, waived))
     confirmed = [entry for entry in entries if entry.test in used]
     incomplete = [entry.test for entry in entries if not entry.complete]
-    unused = [entry.test for entry in entries if entry.complete and entry.test not in used]
+    unused = [entry.test for entry in entries if entry.test in waived - used]
     reparametrized = tests_with_changed_parameters(comparison.tests)
 
     if github_output is not None:
@@ -835,9 +869,11 @@ def run_check(
             "report_only": report_only,
             "missing_passing_tests": vanished,
             "changed_parameters": reparametrized,
-            "waived_removed_tests": [asdict(entry) for entry in confirmed],
+            "waived_removed_tests": [entry.to_dict() for entry in confirmed],
             "unused_waivers": unused,
             "incomplete_waivers": incomplete,
+            "unverified_waivers": unverified,
+            "waivers_signatures_required": signatures_required,
         }
         payload["evidence"] = build_check_envelope(
             baseline=baseline,
@@ -877,6 +913,11 @@ def run_check(
         print(f"Warning: waivers without a reason or a name have no effect ({len(incomplete)}):")
         for name in incomplete:
             print(f"- {name}")
+    if unverified:
+        why = f"{KEY_ENV} is not set" if key is None else "missing or wrong signature"
+        print(f"Warning: waivers not verified have no effect, {why} ({len(unverified)}):")
+        for name in unverified:
+            print(f"- {name}")
     if unused:
         print(f"Warning: waivers that match no removed test, delete them ({len(unused)}):")
         for name in unused:
@@ -912,6 +953,30 @@ def run_waivers(baseline: Path, current: Path, out: Path) -> int:
     for test in added:
         print(f"- {test}")
     print("Fill in reason and approved_by for each one; without them an entry has no effect.")
+    return 0
+
+
+def run_sign_waivers(path: Path, tests: list[str]) -> int:
+    """Sign the named entries. All or nothing: any problem leaves the file untouched."""
+
+    try:
+        key = signing_key()
+        if key is None:
+            raise WaiverError(f"{KEY_ENV} is not set")
+        entries = load_waivers(path)
+        by_test = {entry.test: entry for entry in entries}
+        for test in tests:
+            if test not in by_test:
+                raise WaiverError(f"no entry for {test!r}")
+            if not by_test[test].complete:
+                raise WaiverError(f"the entry for {test!r} has no reason or no approved_by")
+    except WaiverError as exc:
+        print(f"AVERA Waivers: cannot sign {path}: {exc}", file=sys.stderr)
+        return 2
+    write_waivers(path, [entry.signed(key) if entry.test in tests else entry for entry in entries])
+    print(f"Signed in {path}:")
+    for test in dict.fromkeys(tests):
+        print(f"- {test}: {by_test[test].reason} ({by_test[test].approved_by})")
     return 0
 
 
@@ -1520,8 +1585,11 @@ def main() -> None:
             run_check(
                 args.baseline, args.current, args.policy, args.as_json,
                 args.github_output, args.report_only, args.waivers,
+                args.require_signed_waivers,
             )
         )
+    if args.command == "sign-waivers":
+        raise SystemExit(run_sign_waivers(args.file, args.test))
     if args.command == "waivers":
         raise SystemExit(run_waivers(args.baseline, args.current, args.out))
     if args.command == "adapt-junit":

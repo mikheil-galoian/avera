@@ -29,6 +29,15 @@ if [ -n "${INPUT_BASELINE:-}" ] && [ -n "${INPUT_CURRENT:-}" ]; then
   if [ -n "${INPUT_WAIVERS:-}" ]; then
     set -- --waivers "${INPUT_WAIVERS}"
   fi
+  # A typo here must not switch the protection off unnoticed.
+  case "${INPUT_REQUIRE_SIGNED_WAIVERS:-false}" in
+    true) set -- "$@" --require-signed-waivers ;;
+    false) ;;
+    *)
+      echo "AVERA Action error: require_signed_waivers must be 'true' or 'false'." >&2
+      exit 2
+      ;;
+  esac
   # shellcheck disable=SC2086
   exec python -m avera check \
     --baseline "${INPUT_BASELINE}" \
