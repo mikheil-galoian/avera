@@ -9,6 +9,10 @@ Schema-breaking changes require a new `schema_version` string and a 90-day depre
 
 ## [Unreleased]
 
+---
+
+## [0.3.1] — 2026-12-25
+
 ### Fixed
 
 Found by running AVERA on 240 consecutive changes of six open-source Python
