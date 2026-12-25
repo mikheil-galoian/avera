@@ -19,7 +19,11 @@ from avera.gates import (
     load_policy,
 )
 from avera.graph import build_evidence_graph
-from avera.classify.risk_classifier import classify_risk, vanished_passing_tests
+from avera.classify.risk_classifier import (
+    classify_risk,
+    tests_with_changed_parameters,
+    vanished_passing_tests,
+)
 from avera.compare.baseline_comparator import compare_runs
 from avera.coverage.named_checks import attach_named_check_evidence
 from avera.contracts import validate_artifact, validate_bundle
@@ -764,6 +768,7 @@ def run_check(
 
     introduced = [t for t in (_tid(x) for x in assessment.introduced_failures) if t]
     vanished = vanished_passing_tests(comparison.tests)
+    reparametrized = tests_with_changed_parameters(comparison.tests)
 
     if github_output is not None:
         lines = [
@@ -790,6 +795,7 @@ def run_check(
             "policy": decision.report_summary["policy_id"],
             "report_only": report_only,
             "missing_passing_tests": vanished,
+            "changed_parameters": reparametrized,
         }
         payload["evidence"] = build_check_envelope(
             baseline=baseline,
@@ -816,6 +822,10 @@ def run_check(
         print(f"Passed before, missing now ({len(vanished)}):")
         for test_id in vanished:
             print(f"- {test_id}")
+    if reparametrized:
+        print(f"Parameters changed, no fewer cases pass ({len(reparametrized)}):")
+        for name in reparametrized:
+            print(f"- {name}")
     print(f"Gate [{decision.report_summary['policy_id']}]: {decision.status}")
     for reason in decision.reasons:
         print(f"- {reason}")

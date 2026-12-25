@@ -9,6 +9,13 @@ Schema-breaking changes require a new `schema_version` string and a 90-day depre
 
 ## [Unreleased]
 
+### Changed
+
+- A parametrized test (`name[case]`) whose cases were renamed or renumbered no
+  longer counts as a missing test, as long as no fewer of its cases pass. The
+  report and `avera check` name such tests. Fewer passing cases still go to
+  review (#22).
+
 ---
 
 ## [0.3.1] — 2026-12-25

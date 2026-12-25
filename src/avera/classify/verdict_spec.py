@@ -34,8 +34,9 @@ Predicate definitions (each derived from the baseline→current comparison):
                 evaluated) — inconclusive numeric evidence.
 ``inconclusive``a test whose status changed but is not recognisably pass/fail,
                 or is itself flagged insufficient; a test that passed in the
-                baseline and is absent from the current run; or a current run
-                with no results at all.
+                baseline and is absent from the current run (a parametrized test
+                that only changed its cases, with no fewer passing, is not
+                absent); or a current run with no results at all.
 ``worsen``      a metric materially worsened (direction-aware, above noise).
 ``unchanged_with_thresh``  every test still passes AND there is at least one
                 evaluated threshold (a clean, evidence-backed run).
