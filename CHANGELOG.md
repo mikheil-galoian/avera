@@ -9,6 +9,10 @@ Schema-breaking changes require a new `schema_version` string and a 90-day depre
 
 ## [Unreleased]
 
+---
+
+## [0.4.0] — 2026-12-25
+
 ### Added
 
 - `avera check --waivers FILE` and the Action input `waivers` (zero-config mode): a

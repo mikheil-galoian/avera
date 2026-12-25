@@ -38,7 +38,7 @@ In the GitHub Action (zero-config mode; the file must exist, an empty
           waivers: avera-waivers.json
 ```
 
-`waivers` needs an AVERA release newer than 0.3.1. The full evidence pack
+`waivers` needs AVERA 0.4.0 or newer. The full evidence pack
 (`project_path`, `avera analyze`) does not support it yet and stops with exit code 2
 in the Action.
 
