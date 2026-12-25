@@ -165,6 +165,14 @@ def _has_no_current_results(tests: list[Any]) -> bool:
     return all(_get(item, "classification") == "missing_current" for item in tests)
 
 
+def _has_no_pass(tests: list[Any]) -> bool:
+    return not any(
+        _get(item, "classification") in {"unchanged_pass", "resolved_failure"}
+        or str(_get(item, "current_status", default="")).strip().lower() in PASS_STATUSES
+        for item in tests
+    )
+
+
 def _rules_triggered(
     verdict: str,
     introduced: list[Any],
@@ -205,6 +213,8 @@ def _rules_triggered(
         rules.append("signal_vanished_passing_test")
     if _has_no_current_results(tests):
         rules.append("signal_empty_current_run")
+    elif verdict == verdicts.INSUFFICIENT_EVIDENCE and _has_no_pass(tests):
+        rules.append("signal_no_passing_test")
     if has_introduced_threshold_failure(threshold_evidence):
         rules.append("signal_baseline_pass_current_threshold_fail")
     if env_signals:
@@ -350,6 +360,10 @@ def _verdict(
         return verdicts.REQUIREMENTS_COVERAGE_GAP
     if unchanged_passes and threshold_evidence:
         return verdicts.SUCCESSFUL_CHANGE
+    # A run in which nothing passed (a suite that breaks before and after the change,
+    # or skips everything) must not end as a benign change.
+    if _has_no_pass(tests):
+        return verdicts.INSUFFICIENT_EVIDENCE
     return verdicts.EXPECTED_CHANGE
 
 
@@ -543,6 +557,8 @@ def _summary(
     lines = [f"Verdict is {verdict.replace('_', ' ')}."]
     if _has_no_current_results(tests):
         lines.append("The current run has no test results.")
+    elif verdict == verdicts.INSUFFICIENT_EVIDENCE and _has_no_pass(tests):
+        lines.append("No test passed in the current run.")
     vanished = vanished_passing_tests(tests)
     if vanished:
         shown = ", ".join(vanished[:10])

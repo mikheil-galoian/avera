@@ -40,6 +40,7 @@ Predicate definitions (each derived from the baseline→current comparison):
 ``unchanged_with_thresh``  every test still passes AND there is at least one
                 evaluated threshold (a clean, evidence-backed run).
 ``covgap``      a requirement is in scope but no evidence covers it.
+``no_pass``     no test passed in the current run.
 
 The ordering below is the specification. It is deliberately written as a flat,
 readable sequence of guarded returns so the table can be audited line by line.
@@ -67,6 +68,7 @@ class VerdictPredicates:
     worsen: bool = False
     unchanged_with_thresh: bool = False
     covgap: bool = False
+    no_pass: bool = False
 
 
 def verdict_from_predicates(p: VerdictPredicates) -> str:
@@ -115,7 +117,10 @@ def verdict_from_predicates(p: VerdictPredicates) -> str:
     # 11. Clean run with evaluated thresholds → successful change.
     if p.unchanged_with_thresh:
         return verdicts.SUCCESSFUL_CHANGE
-    # 12. Default: an expected (benign) change.
+    # 12. Nothing passed in the current run → nothing supports a benign change.
+    if p.no_pass:
+        return verdicts.INSUFFICIENT_EVIDENCE
+    # 13. Default: an expected (benign) change.
     return verdicts.EXPECTED_CHANGE
 
 
