@@ -53,6 +53,7 @@ avera check --baseline examples/check-evidence-v0/baseline.xml \
 | `tool.name`, `tool.version` | Producer and its version. |
 | `policy` | Versioned id of the gate policy that was applied (e.g. `general.v1`). |
 | `inputs.baseline_sha256`, `inputs.current_sha256` | SHA-256 (lowercase hex) of the exact bytes of the two JUnit files compared. |
+| `inputs.waivers_sha256` | Only when a [waivers file](AVERA_REMOVAL_WAIVERS.md) was used: SHA-256 of its exact bytes. Its presence means the result may rest on removals a person confirmed. |
 | `result.verdict`, `result.gate_status`, `result.introduced_failures`, `result.risk`, `result.confidence`, `result.confidence_score` | AVERA's result, with AVERA's meaning — see [the verdict specification](AVERA_VERDICT_SPECIFICATION.md). |
 | `digest` | SHA-256 over the rest of the envelope (rule below). |
 

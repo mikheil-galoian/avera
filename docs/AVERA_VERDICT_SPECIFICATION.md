@@ -39,7 +39,7 @@ Each is derived from the baseline→current comparison.
 | `ithresh` | a requirement threshold crossed pass→fail (baseline pass, current fail) |
 | `curfail` | ≥1 requirement threshold fails in the current run (`ithresh` ⇒ `curfail`) |
 | `incomplete` | a threshold whose baseline or current value is missing (cannot evaluate) |
-| `inconclusive` | a test whose status is not recognisably pass/fail, other than a deliberate skip repeated in both runs; a test that passed in the baseline and is absent from the current run (a parametrized test `name[case]` that only changed its cases, with no fewer of them passing, is not absent); or a current run with no results at all |
+| `inconclusive` | a test whose status is not recognisably pass/fail, other than a deliberate skip repeated in both runs; a test that passed in the baseline and is absent from the current run (a parametrized test `name[case]` that only changed its cases, with no fewer of them passing, is not absent, and a removal confirmed in a [waivers file](AVERA_REMOVAL_WAIVERS.md) is not counted); or a current run with no results at all |
 | `worsen` | a metric materially worsened (direction-aware, above noise) |
 | `unchanged_with_thresh` | all tests still pass **and** ≥1 threshold was evaluated |
 | `covgap` | a requirement is in scope but no evidence covers it |
