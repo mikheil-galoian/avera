@@ -18,6 +18,14 @@ inputs:
     description: 'Advisory mode (zero-config): print the verdict but never fail the job (always exit 0). Recommended for a first trial on a noisy repo, where a flaky test flipping pass→fail would otherwise look like a real regression.'
     required: false
     default: 'false'
+  waivers:
+    description: 'Zero-config mode only: path to a waivers file (avera-waivers.json) that confirms tests removed on purpose. Protect the file with code owners.'
+    required: false
+    default: ''
+  require_signed_waivers:
+    description: 'Zero-config mode only: ignore waivers without a valid signature. Pass the key as env AVERA_WAIVER_KEY from a repository secret.'
+    required: false
+    default: 'false'
   project_path:
     description: 'Full evidence-pack mode: path to the evidence pack directory (baseline + current results, requirements.csv, component_map.json, change_description.txt). Use this OR the baseline/current pair.'
     required: false

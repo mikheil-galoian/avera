@@ -24,17 +24,36 @@ if [ -n "${INPUT_BASELINE:-}" ] && [ -n "${INPUT_CURRENT:-}" ]; then
   case "${INPUT_REPORT_ONLY:-false}" in
     true|TRUE|1|yes) REPORT_ONLY_ARG="--report-only" ;;
   esac
+  # Positional parameters keep a path with spaces as one argument.
+  set --
+  if [ -n "${INPUT_WAIVERS:-}" ]; then
+    set -- --waivers "${INPUT_WAIVERS}"
+  fi
+  # A typo here must not switch the protection off unnoticed.
+  case "${INPUT_REQUIRE_SIGNED_WAIVERS:-false}" in
+    true) set -- "$@" --require-signed-waivers ;;
+    false) ;;
+    *)
+      echo "AVERA Action error: require_signed_waivers must be 'true' or 'false'." >&2
+      exit 2
+      ;;
+  esac
   # shellcheck disable=SC2086
   exec python -m avera check \
     --baseline "${INPUT_BASELINE}" \
     --current "${INPUT_CURRENT}" \
     --github-output "${GITHUB_OUTPUT:-/dev/null}" \
-    ${CHECK_POLICY_ARG} ${REPORT_ONLY_ARG}
+    ${CHECK_POLICY_ARG} ${REPORT_ONLY_ARG} "$@"
   # `avera check` exits non-zero when the gate blocks -> fails the CI step.
 fi
 
 if [ -z "${INPUT_PROJECT_PATH:-}" ]; then
   echo "AVERA Action error: provide either baseline+current (zero-config) or project_path (full evidence pack)." >&2
+  exit 2
+fi
+
+if [ -n "${INPUT_WAIVERS:-}" ]; then
+  echo "AVERA Action error: waivers works only in zero-config mode (baseline+current)." >&2
   exit 2
 fi
 

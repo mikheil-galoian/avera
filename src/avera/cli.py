@@ -21,8 +21,10 @@ from avera.gates import (
 from avera.graph import build_evidence_graph
 from avera.classify.risk_classifier import (
     classify_risk,
+    parent_test,
     tests_with_changed_parameters,
     vanished_passing_tests,
+    waived_removed_tests,
 )
 from avera.compare.baseline_comparator import compare_runs
 from avera.coverage.named_checks import attach_named_check_evidence
@@ -56,6 +58,15 @@ from avera.signals import load_signal_trace, summarize_signal_trace
 from avera.traceability import build_traceability_index
 from avera.trends import build_trend_index
 from avera.validation import validate_report, validate_workspace
+from avera.waivers import (
+    DEFAULT_FILE,
+    KEY_ENV,
+    Waiver,
+    WaiverError,
+    load_waivers,
+    signing_key,
+    write_waivers,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -127,6 +138,42 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Advisory mode: print the verdict but always exit 0 (do not fail the build). "
              "Recommended for a first trial on an unfamiliar/noisy repo.",
+    )
+    check.add_argument(
+        "--waivers",
+        type=Path,
+        default=None,
+        help=f"JSON file that confirms tests removed on purpose (usually {DEFAULT_FILE}).",
+    )
+    check.add_argument(
+        "--require-signed-waivers",
+        action="store_true",
+        help=f"Ignore waivers without a valid signature. Implied when {KEY_ENV} is set.",
+    )
+
+    sign = subparsers.add_parser(
+        "sign-waivers",
+        help=f"Sign entries of a waivers file with the key in {KEY_ENV}.",
+    )
+    sign.add_argument("--file", type=Path, default=Path(DEFAULT_FILE), help=f"Default: {DEFAULT_FILE}.")
+    sign.add_argument(
+        "--test",
+        action="append",
+        required=True,
+        help="Test whose entry to sign. Repeat for several; there is no way to sign everything at once.",
+    )
+
+    waivers = subparsers.add_parser(
+        "waivers",
+        help="List tests that passed before and are gone, for a person to confirm their removal.",
+    )
+    waivers.add_argument("--baseline", type=Path, required=True, help="Baseline JUnit XML.")
+    waivers.add_argument("--current", type=Path, required=True, help="Current JUnit XML.")
+    waivers.add_argument(
+        "--out",
+        type=Path,
+        default=Path(DEFAULT_FILE),
+        help=f"Waivers file to create or extend (default: {DEFAULT_FILE}).",
     )
 
     adapt_junit = subparsers.add_parser(
@@ -740,6 +787,8 @@ def run_check(
     as_json: bool,
     github_output: Path | None = None,
     report_only: bool = False,
+    waivers: Path | None = None,
+    require_signed_waivers: bool = False,
 ) -> int:
     """Zero-config gate: two JUnit files in, a pass/review/block decision out.
 
@@ -753,13 +802,33 @@ def run_check(
     an unfamiliar/noisy repo — a flaky test that flips pass→fail looks identical to
     a real regression from a single diff, so advisory mode lets a team see the
     verdict without a false block costing trust.
+
+    ``waivers`` names a file that confirms tests removed on purpose (see
+    ``avera.waivers``). An unusable file stops the check with exit code 2, also in
+    advisory mode: it is a configuration error, not a verdict. With
+    ``require_signed_waivers``, or when a key is set, an entry without a valid
+    signature has no effect.
     """
     from avera.core import assessment_to_public_report
+
+    try:
+        entries = load_waivers(waivers) if waivers is not None else []
+        key = signing_key() if waivers is not None else None
+    except WaiverError as exc:
+        print(f"AVERA Check: cannot use waivers {waivers}: {exc}", file=sys.stderr)
+        return 2
+    signatures_required = require_signed_waivers or key is not None
+    unverified = [
+        entry.test
+        for entry in entries
+        if entry.complete and signatures_required and (key is None or not entry.verified(key))
+    ]
+    waived = {entry.test for entry in entries if entry.complete} - set(unverified)
 
     base = adapt_junit_xml(baseline, run_id="baseline", stage="baseline")
     curr = adapt_junit_xml(current, run_id="current", stage="current")
     comparison = compare_runs(baseline=base, current=curr)
-    assessment = classify_risk(comparison=comparison)
+    assessment = classify_risk(comparison=comparison, waived_tests=waived)
     report = assessment_to_public_report(assessment)
     decision = evaluate_gate(report, policy=load_builtin_policy(policy_name))
 
@@ -767,7 +836,11 @@ def run_check(
         return getattr(item, "test_id", None) or getattr(item, "id", None)
 
     introduced = [t for t in (_tid(x) for x in assessment.introduced_failures) if t]
-    vanished = vanished_passing_tests(comparison.tests)
+    vanished = vanished_passing_tests(comparison.tests, waived)
+    used = set(waived_removed_tests(comparison.tests, waived))
+    confirmed = [entry for entry in entries if entry.test in used]
+    incomplete = [entry.test for entry in entries if not entry.complete]
+    unused = [entry.test for entry in entries if entry.test in waived - used]
     reparametrized = tests_with_changed_parameters(comparison.tests)
 
     if github_output is not None:
@@ -796,12 +869,18 @@ def run_check(
             "report_only": report_only,
             "missing_passing_tests": vanished,
             "changed_parameters": reparametrized,
+            "waived_removed_tests": [entry.to_dict() for entry in confirmed],
+            "unused_waivers": unused,
+            "incomplete_waivers": incomplete,
+            "unverified_waivers": unverified,
+            "waivers_signatures_required": signatures_required,
         }
         payload["evidence"] = build_check_envelope(
             baseline=baseline,
             current=current,
             policy=payload["policy"],
             result=payload,
+            waivers=waivers,
         )
         print(json.dumps(payload, indent=2, ensure_ascii=False))
         return 0 if report_only else decision.exit_code
@@ -826,12 +905,79 @@ def run_check(
         print(f"Parameters changed, no fewer cases pass ({len(reparametrized)}):")
         for name in reparametrized:
             print(f"- {name}")
+    if confirmed:
+        print(f"Removed on purpose, confirmed in the waivers file ({len(confirmed)}):")
+        for entry in confirmed:
+            print(f"- {entry.test}: {entry.reason} ({entry.approved_by})")
+    if incomplete:
+        print(f"Warning: waivers without a reason or a name have no effect ({len(incomplete)}):")
+        for name in incomplete:
+            print(f"- {name}")
+    if unverified:
+        why = f"{KEY_ENV} is not set" if key is None else "missing or wrong signature"
+        print(f"Warning: waivers not verified have no effect, {why} ({len(unverified)}):")
+        for name in unverified:
+            print(f"- {name}")
+    if unused:
+        print(f"Warning: waivers that match no removed test, delete them ({len(unused)}):")
+        for name in unused:
+            print(f"- {name}")
     print(f"Gate [{decision.report_summary['policy_id']}]: {decision.status}")
     for reason in decision.reasons:
         print(f"- {reason}")
     if report_only:
         print("(advisory mode: --report-only — exit 0, the build is not failed)")
     return 0 if report_only else decision.exit_code
+
+
+def run_waivers(baseline: Path, current: Path, out: Path) -> int:
+    """Add every removed test to the waivers file, with an empty reason to fill in."""
+
+    try:
+        entries = load_waivers(out) if out.exists() else []
+    except WaiverError as exc:
+        print(f"AVERA Waivers: cannot use {out}: {exc}", file=sys.stderr)
+        return 2
+    comparison = compare_runs(
+        baseline=adapt_junit_xml(baseline, run_id="baseline", stage="baseline"),
+        current=adapt_junit_xml(current, run_id="current", stage="current"),
+    )
+    listed = {entry.test for entry in entries}
+    missing = {parent_test(test_id) for test_id in vanished_passing_tests(comparison.tests)}
+    added = sorted(missing - listed)
+    if not added:
+        print("No removed tests to add.")
+        return 0
+    write_waivers(out, [*entries, *(Waiver(test, "", "") for test in added)])
+    print(f"Added to {out} ({len(added)}):")
+    for test in added:
+        print(f"- {test}")
+    print("Fill in reason and approved_by for each one; without them an entry has no effect.")
+    return 0
+
+
+def run_sign_waivers(path: Path, tests: list[str]) -> int:
+    """Sign the named entries. All or nothing: any problem leaves the file untouched."""
+
+    try:
+        key = signing_key()
+        if key is None:
+            raise WaiverError(f"{KEY_ENV} is not set")
+        entries = load_waivers(path)
+        by_test = {entry.test: entry for entry in entries}
+        for test in tests:
+            if test not in by_test:
+                raise WaiverError(f"no entry for {test!r}")
+            if not by_test[test].complete:
+                raise WaiverError(f"the entry for {test!r} has no reason or no approved_by")
+    except WaiverError as exc:
+        print(f"AVERA Waivers: cannot sign {path}: {exc}", file=sys.stderr)
+        return 2
+    write_waivers(path, [entry.signed(key) if entry.test in tests else entry for entry in entries])
+    print(f"Signed in {path}:")
+    for test in dict.fromkeys(tests):
+        print(f"- {test}: {by_test[test].reason} ({by_test[test].approved_by})")
+    return 0
 
 
 def run_adapt_junit(input_path: Path, out: Path, run_id: str, stage: str) -> int:
@@ -1438,9 +1584,14 @@ def main() -> None:
         raise SystemExit(
             run_check(
                 args.baseline, args.current, args.policy, args.as_json,
-                args.github_output, args.report_only,
+                args.github_output, args.report_only, args.waivers,
+                args.require_signed_waivers,
             )
         )
+    if args.command == "sign-waivers":
+        raise SystemExit(run_sign_waivers(args.file, args.test))
+    if args.command == "waivers":
+        raise SystemExit(run_waivers(args.baseline, args.current, args.out))
     if args.command == "adapt-junit":
         raise SystemExit(run_adapt_junit(args.input, args.out, args.run_id, args.stage))
     if args.command == "adapt-simulation":

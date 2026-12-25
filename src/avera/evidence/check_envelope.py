@@ -66,6 +66,7 @@ def build_check_envelope(
     current: Path,
     policy: str,
     result: dict[str, Any],
+    waivers: Path | None = None,
     tool_version: str | None = None,
 ) -> dict[str, Any]:
     """Build a v0 envelope. Raises ``KeyError`` if ``result`` lacks a required key."""
@@ -79,6 +80,9 @@ def build_check_envelope(
         },
         "result": {key: result[key] for key in RESULT_KEYS},
     }
+    # Only when used, so an envelope without waivers keeps its shape.
+    if waivers is not None:
+        envelope["inputs"]["waivers_sha256"] = _sha256_file(Path(waivers))
     envelope["digest"] = compute_digest(envelope)
     return envelope
 

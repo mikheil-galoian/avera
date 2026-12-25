@@ -36,7 +36,8 @@ Predicate definitions (each derived from the baseline→current comparison):
                 or is itself flagged insufficient; a test that passed in the
                 baseline and is absent from the current run (a parametrized test
                 that only changed its cases, with no fewer passing, is not
-                absent); or a current run with no results at all.
+                absent, and a removal confirmed by a waiver is not counted);
+                or a current run with no results at all.
 ``worsen``      a metric materially worsened (direction-aware, above noise).
 ``unchanged_with_thresh``  every test still passes AND there is at least one
                 evaluated threshold (a clean, evidence-backed run).

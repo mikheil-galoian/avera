@@ -62,6 +62,48 @@ jobs:
           test "${{ steps.custom.outputs.gate_status }}" = "review"
           grep -q '"release_recommendation": "manual_review_required"' avera-reports-custom/avera-decision.json
 
+      - name: Prepare a removed test and a waiver signed with a throwaway key
+        shell: bash
+        run: |
+          set -euo pipefail
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          echo "WAIVER_KEY=$key" >> "$GITHUB_ENV"
+          mkdir waiver-smoke && cd waiver-smoke
+          echo '<testsuite><testcase classname="m" name="keep"/><testcase classname="m" name="gone"/></testsuite>' > base.xml
+          echo '<testsuite><testcase classname="m" name="keep"/></testsuite>' > curr.xml
+          echo '{"schema_version": "avera.waivers.v0", "removed_tests": [{"test": "m.gone", "reason": "smoke", "approved_by": "ci"}]}' > unsigned.json
+          cp unsigned.json signed.json
+          PYTHONPATH=../src AVERA_WAIVER_KEY="$key" python3 -m avera sign-waivers --file signed.json --test m.gone
+
+      - name: A signed waiver passes in the container
+        uses: ./
+        env:
+          AVERA_WAIVER_KEY: ${{ env.WAIVER_KEY }}
+        with:
+          baseline: waiver-smoke/base.xml
+          current: waiver-smoke/curr.xml
+          waivers: waiver-smoke/signed.json
+          require_signed_waivers: 'true'
+
+      - name: An unsigned waiver does not
+        id: unsigned
+        uses: ./
+        continue-on-error: true
+        env:
+          AVERA_WAIVER_KEY: ${{ env.WAIVER_KEY }}
+        with:
+          baseline: waiver-smoke/base.xml
+          current: waiver-smoke/curr.xml
+          waivers: waiver-smoke/unsigned.json
+          require_signed_waivers: 'true'
+
+      - name: Assert the unsigned waiver needs review
+        shell: bash
+        run: |
+          test "${{ steps.unsigned.outcome }}" = "failure"
+          test "${{ steps.unsigned.outputs.gate_status }}" = "review"
+
       - name: Upload action artifact set
         uses: actions/upload-artifact@v4
         with:

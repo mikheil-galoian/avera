@@ -9,6 +9,19 @@ Schema-breaking changes require a new `schema_version` string and a 90-day depre
 
 ## [Unreleased]
 
+### Added
+
+- `avera check --waivers FILE` and the Action input `waivers` (zero-config mode): a
+  person confirms, with a reason and a name, that a test was removed on purpose.
+  `avera waivers` lists the removed tests to fill in. Only a disappearance can be
+  confirmed, never a failure, a skip or an empty run. See
+  `docs/AVERA_REMOVAL_WAIVERS.md` (#22).
+- Signed waivers: with `--require-signed-waivers` (Action input
+  `require_signed_waivers`) or a key in `AVERA_WAIVER_KEY`, an entry counts only if
+  it was signed with that key by `avera sign-waivers --test NAME`.
+- The `avera.check/v0` envelope carries `inputs.waivers_sha256` when a waivers file
+  was used; without one it is unchanged.
+
 ### Changed
 
 - A parametrized test (`name[case]`) whose cases were renamed or renumbered no
