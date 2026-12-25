@@ -21,10 +21,10 @@ enumeration* (not spot-checked):
 | Property | What is proven | How |
 |---|---|---|
 | **Totality** | every one of the 2¹¹ predicate combinations maps to exactly one known verdict — no gap, no `None` | enumerate the full boolean cube |
-| **Consistency** | the table and the production `_verdict` agree on every reachable comparison shape | build inputs from 2¹¹ construction knobs, compare both |
+| **Consistency** | the table and the production `_verdict` agree on every reachable comparison shape | build inputs from 2¹² construction knobs, compare both |
 | **Safety** | an introduced regression not fully explained by an environment signal can never yield a pass-like verdict | assert over every combination |
 
-`2051 passed` — the table is total, equivalent to the implementation, and safe.
+`4100 passed` — the table is total, equivalent to the implementation, and safe.
 
 ## Predicates (precise definitions)
 
@@ -39,7 +39,7 @@ Each is derived from the baseline→current comparison.
 | `ithresh` | a requirement threshold crossed pass→fail (baseline pass, current fail) |
 | `curfail` | ≥1 requirement threshold fails in the current run (`ithresh` ⇒ `curfail`) |
 | `incomplete` | a threshold whose baseline or current value is missing (cannot evaluate) |
-| `inconclusive` | a test whose status changed but is not recognisably pass/fail |
+| `inconclusive` | a test whose status changed but is not recognisably pass/fail; a test that passed in the baseline and is absent from the current run; or a current run with no results at all |
 | `worsen` | a metric materially worsened (direction-aware, above noise) |
 | `unchanged_with_thresh` | all tests still pass **and** ≥1 threshold was evaluated |
 | `covgap` | a requirement is in scope but no evidence covers it |
@@ -54,7 +54,7 @@ Each is derived from the baseline→current comparison.
 | 4 | `intro` | `confirmed_regression` |
 | 5 | `pre and curfail` | `preexisting_failure` |
 | 6 | `pre and worsen` | `worsened_preexisting_failure` |
-| 7 | `miss and curfail` | `insufficient_evidence` |
+| 7 | `miss` | `insufficient_evidence` |
 | 8 | `inconclusive or incomplete` | `insufficient_evidence` |
 | 9 | `curfail` | `requirements_coverage_gap` if `covgap` else `possible_regression` |
 | 10 | `covgap` | `requirements_coverage_gap` |
@@ -71,7 +71,12 @@ For every input: if `intro` holds and the verdict is not `environment_failure`
 (rule 1), the verdict is in `{confirmed_regression, worsened_preexisting_failure}`.
 Equivalently — a verdict in `{successful_change, expected_change}` implies
 `not intro`. This is the formal statement of "a real regression is never hidden",
-and it is checked against the production classifier for all 2048 reachable shapes.
+and it is checked against the production classifier for all 4096 constructed shapes.
+
+The same enumeration proves a second invariant: a test that passed in the baseline
+and is absent from the current run never yields a pass-like verdict. When a
+pre-existing failure is also present, rules 3, 5 and 6 still win, as they do for a
+skipped test, and the vanished tests are named in the evidence summary.
 
 ## Scope and honest limits
 
